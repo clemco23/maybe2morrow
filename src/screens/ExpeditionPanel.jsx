@@ -5,6 +5,8 @@ import {
   createRolls,
   expeditionCost,
   expeditionUnavailable,
+  isAlive,
+  isExpeditionDay,
   nextExpeditionDay,
   travelerBlocker,
 } from '../game/survival.js'
@@ -43,6 +45,9 @@ export default function ExpeditionPanel({ game, onStart }) {
       '🎒 ' + traveler.name + ' · retour jour ' + game.expedition.returnDay
   } else if (!unavailable) {
     label = '🎒 Expédition possible'
+  } else if (isExpeditionDay(game.day) && !game.outcome) {
+    // Today was an opportunity, but every friend has a reason to stay.
+    label = '🎒 Personne ne peut partir'
   }
 
   return (
@@ -91,11 +96,29 @@ function ExpeditionStatus({ game, traveler }) {
     )
   }
 
+  const reasons = isExpeditionDay(game.day)
+    ? game.characters.filter(isAlive).map((character) => ({
+        name: character.name,
+        blocker: travelerBlocker(game, character),
+      }))
+    : []
+
   return (
-    <p className={styles.copy}>
-      {expeditionUnavailable(game)} Une expédition est possible au jour{' '}
-      {EXPEDITION.firstDay}, puis tous les {EXPEDITION.interval} jours.
-    </p>
+    <>
+      <p className={styles.copy}>
+        {expeditionUnavailable(game)} Une expédition est possible au jour{' '}
+        {EXPEDITION.firstDay}, puis tous les {EXPEDITION.interval} jours.
+      </p>
+      {reasons.length ? (
+        <ul className={styles.copy}>
+          {reasons.map(({ name, blocker }) => (
+            <li key={name}>
+              {name} : {blocker}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+    </>
   )
 }
 
@@ -107,9 +130,7 @@ function ExpeditionForm({
   onSeekChange,
 }) {
   const chances = DIFFICULTIES[game.difficulty].expedition
-  const candidates = game.characters.filter(
-    (character) => character.status !== 'dead',
-  )
+  const candidates = game.characters.filter(isAlive)
 
   return (
     <div className={styles.form}>

@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react'
 import { DIFFICULTIES } from '../game/balance.js'
 import { getCharacterPortrait, NALA_PORTRAIT } from '../game/characters.js'
 import { getEnding } from '../game/endings.js'
-import { isAlive } from '../game/survival.js'
+import { isAlive, lostHeadline } from '../game/survival.js'
 import styles from './EndingPanel.module.css'
 
 const fates = {
@@ -44,10 +44,8 @@ export default function EndingPanel({
     >
       <section className={styles.panel}>
         <p className={styles.kicker}>
-          {game.outcome === 'won'
-            ? 'Fin du confinement'
-            : 'Toute l’équipe a péri'}{' '}
-          · Jour {game.day} · {DIFFICULTIES[game.difficulty].label}
+          {game.outcome === 'won' ? 'Fin du confinement' : lostHeadline(game)} ·
+          Jour {game.day} · {DIFFICULTIES[game.difficulty].label}
         </p>
         <h2
           id="ending-title"

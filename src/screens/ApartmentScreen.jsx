@@ -2,7 +2,12 @@ import { useEffect, useReducer, useRef, useState } from 'react'
 import { getGameSoundCues } from '../audio/getGameSoundCues.js'
 import MenuControls from '../components/MenuControls.jsx'
 import MenuDialog from '../components/MenuDialog.jsx'
-import { createRolls, gameReducer } from '../game/survival.js'
+import { EXPEDITION } from '../game/balance.js'
+import {
+  createRolls,
+  gameReducer,
+  isWaitingForReturn,
+} from '../game/survival.js'
 import ApartmentCharacter from './ApartmentCharacter.jsx'
 import ApartmentNala from './ApartmentNala.jsx'
 import ChangePops from './ChangePops.jsx'
@@ -69,9 +74,27 @@ export default function ApartmentScreen({
     playGameSounds(cues)
   }, [game, playGameSounds])
 
+  const waiting = isWaitingForReturn(game)
+  const traveler = waiting
+    ? game.characters.find(({ id }) => id === game.expedition.characterId)
+    : null
+
   function advanceDay() {
+    if (waiting) {
+      dispatch({
+        type: 'wait-for-return',
+        rollsByDay: Array.from({ length: EXPEDITION.duration }, () =>
+          createRolls(),
+        ),
+      })
+      return
+    }
     dispatch({ type: 'next-day', rolls: createRolls() })
   }
+
+  let nextDayLabel = 'Jour suivant'
+  if (game.outcome) nextDayLabel = 'Voir le bilan'
+  else if (waiting) nextDayLabel = 'Attendre ' + traveler.name
 
   function spendProvision(characterId, resource) {
     dispatch({ type: 'use-provision', characterId, resource })
@@ -189,7 +212,7 @@ export default function ApartmentScreen({
           className={'game-button ' + styles.nextDay}
           onClick={game.outcome ? () => setEndingOpen(true) : advanceDay}
         >
-          {game.outcome ? 'Voir le bilan' : 'Jour suivant'}
+          {nextDayLabel}
         </button>
       </div>
 

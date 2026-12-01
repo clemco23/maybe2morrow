@@ -43,9 +43,10 @@ export default function GameRules({ triggerClassName }) {
         <div>
           <dt>Garder le moral</dt>
           <dd>
-            L’ennui fait baisser le moral. Chaque jour, le groupe peut partager
-            une seule activité : une partie de dames, possible tous les quatre
-            jours, ou un câlin de Nala.
+            L’ennui fait baisser le moral. À 0, un ami n’a plus la force de
+            partir en expédition. Chaque jour, le groupe peut partager une seule
+            activité : une partie de dames, possible tous les quatre jours, ou
+            un câlin de Nala.
           </dd>
         </div>
         <div>
@@ -54,17 +55,19 @@ export default function GameRules({ triggerClassName }) {
             Une souris vole de la nourriture et peut exposer un ami, qui tombe
             malade le lendemain. Nala chasse les souris. Après deux captures,
             elle se repose : une portion relance sa chasse. Chaque capture lui
-            coûte 1 point de nourriture.
+            coûte 1 point de nourriture, et la faim peut aussi la toucher. À 0,
+            Nala meurt.
           </dd>
         </div>
         <div>
           <dt>Partir en expédition</dt>
           <dd>
-            Au jour 4, puis tous les six jours, un ami ni malade ni exposé, avec
-            au moins 1 point de moral, peut partir trois jours chercher de
-            l’eau, de la nourriture ou des soins. Le départ coûte 1 eau, sauf si
-            le stock est vide : il part alors sans gourde. Il peut revenir avec
-            le butin, les mains vides, ou ne jamais revenir.
+            Au jour 4, puis tous les six jours, un ami ni malade ni en contact
+            avec une souris, avec au moins 1 point de moral, peut partir trois
+            jours chercher de l’eau, de la nourriture ou des soins. Le départ
+            coûte 1 eau, sauf si le stock est vide : il part alors sans gourde.
+            Il peut revenir avec le butin, les mains vides, ou ne jamais
+            revenir.
           </dd>
         </div>
       </dl>

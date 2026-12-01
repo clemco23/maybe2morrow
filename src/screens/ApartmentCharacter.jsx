@@ -30,7 +30,9 @@ function describeStatus(character, game) {
     return 'En expédition · retour prévu au jour ' + game.expedition.returnDay
   }
   if (character.status === 'sick') return 'Maladie · jour ' + character.sickDays
-  if (character.exposed) return 'Exposé à une souris · tombera malade demain'
+  if (character.exposed) {
+    return 'Contact avec une souris · tombera malade demain'
+  }
   return statusLabels[character.status]
 }
 
@@ -98,7 +100,7 @@ export default function ApartmentCharacter({
           low={1}
         />
         {character.exposed ? (
-          <span className={styles.exposed}>⚠ Exposé</span>
+          <span className={styles.exposed}>⚠ Contact souris</span>
         ) : null}
       </div>
 
