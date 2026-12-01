@@ -133,7 +133,7 @@
   border: 1px solid #9c6d48;
   border-radius: 0.4rem;
   background: #25160fef;
-  font-size: clamp(0.75rem, 1vw, 1rem);
+  font-size: clamp(0.8125rem, 1vw, 1rem);
   white-space: nowrap;
 }
 
@@ -320,7 +320,7 @@
   overflow: hidden;
   opacity: 0;
   pointer-events: none;
-  font-size: clamp(0.7rem, calc(var(--room-width) * 0.019), 1rem);
+  font-size: clamp(0.8125rem, calc(var(--room-width) * 0.019), 1rem);
   text-align: center;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -362,6 +362,36 @@
 }
 
 .exposed {
+  color: var(--accent);
+  font-size: clamp(0.58rem, 0.95vw, 0.85rem);
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+}
+
+/* A friend on an expedition, or missing, fades out of the room. */
+.character[data-away='true'] .avatar img {
+  filter: grayscale(0.6);
+  opacity: 0.4;
+}
+
+.character[data-missing='true'] .avatar img {
+  filter: grayscale(1);
+  opacity: 0.22;
+}
+
+.character[data-away='true'] .castShadow,
+.character[data-missing='true'] .castShadow,
+.character[data-away='true'] .avatar::after,
+.character[data-missing='true'] .avatar::after {
+  opacity: 0.3;
+}
+
+.awayTag {
+  max-inline-size: 100%;
+  padding: 0.24rem 0.4rem;
+  border-radius: 0.3rem;
+  background: #25160fe8;
   color: var(--accent);
   font-size: clamp(0.58rem, 0.95vw, 0.85rem);
   font-weight: 700;
@@ -436,7 +466,8 @@
   border: 1px solid #a0704a;
   border-radius: 0.5rem;
   background: #25160ff2;
-  font-size: clamp(0.75rem, 1.05vw, 1rem);
+  /* Rubik closes its c below 13px, keep small text above that size. */
+  font-size: clamp(0.8125rem, 1.05vw, 1rem);
 }
 
 .journalTitle {
@@ -480,5 +511,18 @@
 
   .title {
     font-size: clamp(1.5rem, 3.6vw, 2.25rem);
+  }
+}
+
+/* Short screens: the expedition plaque joins the provisions row. */
+@media (max-height: 32rem) {
+  .dayPanel {
+    grid-template-columns: auto auto;
+    align-items: center;
+    gap: 0.3rem 0.4rem;
+  }
+
+  .title {
+    grid-column: 1 / -1;
   }
 }

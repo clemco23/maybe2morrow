@@ -49,3 +49,45 @@
   justify-content: end;
   gap: 0.6rem;
 }
+
+/* Phones in landscape: a wider, flatter window so the content stays visible. */
+@media (max-height: 32rem) {
+  .dialog {
+    inline-size: min(40rem, calc(100% - 2rem));
+    max-block-size: calc(100% - 1rem);
+  }
+
+  .content {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 0.5rem 1rem;
+    max-block-size: calc(100dvh - 1rem - 2px);
+    padding: 0.75rem 1rem;
+  }
+
+  .content h2 {
+    font-size: 1.6rem;
+  }
+
+  .body {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .actions {
+    grid-column: 2;
+    grid-row: 1;
+    flex-wrap: nowrap;
+  }
+
+  .actions :global(.game-button) {
+    min-inline-size: 6.5rem;
+    min-block-size: 2.4rem;
+    padding: 0.3rem 0.9rem;
+    font-size: 1.1rem;
+  }
+
+  .actions :global(.secondary-button) {
+    min-block-size: 2.4rem;
+  }
+}

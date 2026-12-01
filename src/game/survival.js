@@ -4,6 +4,7 @@ import {
   DEFAULT_DIFFICULTY,
   DIFFICULTIES,
   END_DAY,
+  EXPEDITION,
   ILLNESS_FATAL_DAY,
   NALA,
   NEED_LOSS,
@@ -87,7 +88,8 @@ export function createGame(
       exposed: false,
     })),
     nala: adoptNala ? { alive: true, food: NALA.food, captures: 0 } : null,
-    // Lot 3: { characterId, seek, returnDay, outcome } while a friend is out.
+    // { characterId, seek, departDay, returnDay, outcome, amount } while a
+    // friend is out. The outcome stays secret until the return.
     expedition: null,
     // Last day of a checkers game and of any morale action.
     lastCheckersDay: null,
@@ -142,9 +144,53 @@ function updateCharacter(characters, updated) {
   )
 }
 
-// Step 1. Lot 3 resolves the expedition that reaches its return day.
-function resolveReturns(game) {
-  return game
+// Step 1. The expedition that reaches its return day comes home first, so
+// the returning friend can be hit by the event of the day.
+function resolveReturns(game, dice, log) {
+  if (!game.expedition || game.day < game.expedition.returnDay) return game
+  return settleExpedition(game, log, false)
+}
+
+const lootLabels = {
+  food: (amount) => amount + ' portions de nourriture',
+  water: (amount) => amount + ' rations d’eau',
+  medicine: (amount) => amount + ' soins',
+}
+
+// Reveals the outcome drawn at departure.
+function settleExpedition(game, log, confinementOver) {
+  const { characterId, seek, outcome, amount } = game.expedition
+  const traveler = game.characters.find(({ id }) => id === characterId)
+  const settled = { ...game, expedition: null }
+
+  if (outcome === 'lost') {
+    log.push(
+      'On reste sans nouvelles de ' +
+        traveler.name +
+        ' depuis son départ en expédition.',
+    )
+    return {
+      ...settled,
+      characters: updateCharacter(game.characters, {
+        ...traveler,
+        status: 'missing',
+      }),
+    }
+  }
+
+  const intro = confinementOver
+    ? traveler.name + ' rentre à la fin du confinement'
+    : traveler.name + ' est de retour d’expédition'
+  if (outcome === 'empty') {
+    log.push(intro + ', les mains vides.')
+    return settled
+  }
+
+  log.push(intro + ' avec ' + lootLabels[seek](amount) + '.')
+  return {
+    ...settled,
+    stock: { ...game.stock, [seek]: game.stock[seek] + amount },
+  }
 }
 
 // Step 2. Exposures from yesterday break out and illnesses move forward.
@@ -346,6 +392,11 @@ const dailyEvents = {
 
 // Step 4. Count the survivors and check whether the game is over.
 function closeDay(game, log) {
+  // If the confinement ends during a mission, reveal its outcome now.
+  if (game.expedition && game.day >= game.lastDay) {
+    game = settleExpedition(game, log, true)
+  }
+
   const survivors = game.characters.filter(isAlive).length
   let outcome = null
 
@@ -396,6 +447,103 @@ function nextDay(game, rolls) {
   }
 
   return closed
+}
+
+// Expeditions: an opportunity on day 4, then every six days.
+export function isExpeditionDay(day) {
+  return (
+    day >= EXPEDITION.firstDay &&
+    (day - EXPEDITION.firstDay) % EXPEDITION.interval === 0
+  )
+}
+
+export function nextExpeditionDay(day) {
+  if (day <= EXPEDITION.firstDay) return EXPEDITION.firstDay
+  const cycles = Math.ceil((day - EXPEDITION.firstDay) / EXPEDITION.interval)
+  return EXPEDITION.firstDay + cycles * EXPEDITION.interval
+}
+
+// Why the group cannot send anyone today, or null.
+export function expeditionUnavailable(game) {
+  if (game.outcome) return 'La partie est terminée.'
+  if (game.expedition) return 'Une expédition est déjà en cours.'
+  if (!isExpeditionDay(game.day)) {
+    return 'Prochaine occasion au jour ' + nextExpeditionDay(game.day) + '.'
+  }
+  if (game.stock.water < EXPEDITION.cost.water) {
+    return 'Il faut 1 eau pour partir.'
+  }
+  return null
+}
+
+// Why this friend cannot leave, or null.
+export function travelerBlocker(game, character) {
+  if (!isPresent(game, character)) return 'Absent'
+  if (character.status === 'sick') return 'Malade'
+  if (character.exposed) return 'Exposé, en attente du diagnostic'
+  if (
+    character.food < EXPEDITION.minNeed ||
+    character.water < EXPEDITION.minNeed
+  ) {
+    return 'Il faut 3/5 en eau et en nourriture'
+  }
+  if (character.morale < EXPEDITION.minMorale) return 'Moral à zéro'
+  const othersHome = game.characters.some(
+    (other) => other.id !== character.id && isPresent(game, other),
+  )
+  if (!othersHome) return 'Personne ne resterait à l’appartement'
+  return null
+}
+
+export function canStartExpedition(game, character) {
+  return (
+    Boolean(character) &&
+    !expeditionUnavailable(game) &&
+    !travelerBlocker(game, character)
+  )
+}
+
+const seekLabels = {
+  food: 'de la nourriture',
+  water: 'de l’eau',
+  medicine: 'des soins',
+}
+
+// The outcome and the loot are drawn at departure and kept secret.
+function startExpedition(game, characterId, seek, rolls) {
+  const traveler = game.characters.find(({ id }) => id === characterId)
+  const loot = EXPEDITION.loot[seek]
+  if (!loot || !canStartExpedition(game, traveler)) return game
+
+  const dice = createDice(rolls)
+  const outcome = dice.draw(DIFFICULTIES[game.difficulty].expedition)
+  const amount = dice.between(loot.min, loot.max)
+  const returnDay = game.day + EXPEDITION.duration
+
+  return {
+    ...game,
+    stock: {
+      ...game.stock,
+      water: game.stock.water - EXPEDITION.cost.water,
+    },
+    expedition: {
+      characterId,
+      seek,
+      departDay: game.day,
+      returnDay,
+      outcome,
+      amount,
+    },
+    log: [
+      ...game.log,
+      traveler.name +
+        ' part chercher ' +
+        seekLabels[seek] +
+        '. Retour prévu au jour ' +
+        returnDay +
+        '.',
+    ],
+  }
 }
 
 // Morale: one action per day for the whole group, checkers or a cuddle.
@@ -495,6 +643,13 @@ export function gameReducer(game, action) {
       return comfort(game, action.characterId, 'cuddle')
     case 'feed-nala':
       return feedNala(game)
+    case 'start-expedition':
+      return startExpedition(
+        game,
+        action.characterId,
+        action.seek,
+        action.rolls,
+      )
     case 'next-day':
       return nextDay(game, action.rolls)
     default:

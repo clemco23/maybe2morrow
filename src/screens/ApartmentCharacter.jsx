@@ -21,7 +21,13 @@ const statusLabels = {
   dead: 'Décès',
 }
 
-function describeStatus(character) {
+function describeStatus(character, game) {
+  if (character.status === 'missing') {
+    return 'Sans nouvelles depuis son départ en expédition.'
+  }
+  if (game.expedition?.characterId === character.id) {
+    return 'En expédition · retour prévu au jour ' + game.expedition.returnDay
+  }
   if (character.status === 'sick') return 'Maladie · jour ' + character.sickDays
   if (character.exposed) return 'Exposé à une souris · tombera malade demain'
   return statusLabels[character.status]
@@ -47,10 +53,24 @@ export default function ApartmentCharacter({
 }) {
   const portrait = getCharacterPortrait(character)
   const moraleHint = describeMorale(game)
+  const away = game.expedition?.characterId === character.id
+  const gone = character.status === 'dead' || character.status === 'missing'
 
   return (
-    <li className={styles.character}>
-      <div className={styles.gauges} hidden={character.status === 'dead'}>
+    <li
+      className={styles.character}
+      data-away={away}
+      data-missing={character.status === 'missing'}
+    >
+      {character.status === 'missing' ? (
+        <span className={styles.awayTag}>❔ Sans nouvelles</span>
+      ) : null}
+      {away ? (
+        <span className={styles.awayTag}>
+          🎒 Retour jour {game.expedition.returnDay}
+        </span>
+      ) : null}
+      <div className={styles.gauges} hidden={gone || away}>
         <Gauge
           icon="🥫"
           label={'Nourriture de ' + character.name}
@@ -98,7 +118,7 @@ export default function ApartmentCharacter({
         }
       >
         <div className={styles.characterDetails}>
-          <p>{describeStatus(character)}</p>
+          <p>{describeStatus(character, game)}</p>
           <p>
             Nourriture {character.food} / {MAX_NEED} · Eau {character.water} /{' '}
             {MAX_NEED} · Moral {character.morale} / {MAX_MORALE}

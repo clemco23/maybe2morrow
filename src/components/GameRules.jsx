@@ -57,6 +57,15 @@ export default function GameRules({ triggerClassName }) {
             coûte 1 point de nourriture.
           </dd>
         </div>
+        <div>
+          <dt>Partir en expédition</dt>
+          <dd>
+            Au jour 4, puis tous les six jours, un ami en forme peut partir
+            trois jours chercher de l’eau, de la nourriture ou des soins. Le
+            départ coûte 1 eau. Il peut revenir avec le butin, les mains vides,
+            ou ne jamais revenir.
+          </dd>
+        </div>
       </dl>
     </MenuDialog>
   )
