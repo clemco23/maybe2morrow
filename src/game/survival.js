@@ -478,10 +478,18 @@ export function expeditionUnavailable(game) {
   if (!isExpeditionDay(game.day)) {
     return 'Prochaine occasion au jour ' + nextExpeditionDay(game.day) + '.'
   }
-  if (game.stock.water < EXPEDITION.cost.water) {
-    return 'Il faut 1 eau pour partir.'
-  }
   return null
+}
+
+// The traveler takes only what the stock can spare. An empty stock never
+// blocks a departure, otherwise the group could never find water again.
+export function expeditionCost(stock) {
+  return Object.fromEntries(
+    Object.entries(EXPEDITION.cost).map(([resource, amount]) => [
+      resource,
+      Math.min(amount, stock[resource]),
+    ]),
+  )
 }
 
 // Why this friend cannot leave, or null.
@@ -493,7 +501,7 @@ export function travelerBlocker(game, character) {
     character.food < EXPEDITION.minNeed ||
     character.water < EXPEDITION.minNeed
   ) {
-    return 'Il faut 3/5 en eau et en nourriture'
+    return 'Il faut ' + EXPEDITION.minNeed + '/5 en eau et en nourriture'
   }
   if (character.morale < EXPEDITION.minMorale) return 'Moral à zéro'
   const othersHome = game.characters.some(
@@ -527,13 +535,16 @@ function startExpedition(game, characterId, seek, rolls) {
   const outcome = dice.draw(DIFFICULTIES[game.difficulty].expedition)
   const amount = dice.between(loot.min, loot.max)
   const returnDay = game.day + EXPEDITION.duration
+  const cost = expeditionCost(game.stock)
+  const stock = { ...game.stock }
+  for (const [resource, amount] of Object.entries(cost)) {
+    stock[resource] -= amount
+  }
+  const withoutFlask = cost.water < EXPEDITION.cost.water
 
   return {
     ...game,
-    stock: {
-      ...game.stock,
-      water: game.stock.water - EXPEDITION.cost.water,
-    },
+    stock,
     expedition: {
       characterId,
       seek,
@@ -545,7 +556,7 @@ function startExpedition(game, characterId, seek, rolls) {
     log: [
       ...game.log,
       traveler.name +
-        ' part chercher ' +
+        (withoutFlask ? ' part sans gourde chercher ' : ' part chercher ') +
         seekLabels[seek] +
         '. Retour prévu au jour ' +
         returnDay +

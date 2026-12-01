@@ -60,10 +60,11 @@ export default function GameRules({ triggerClassName }) {
         <div>
           <dt>Partir en expédition</dt>
           <dd>
-            Au jour 4, puis tous les six jours, un ami en forme peut partir
-            trois jours chercher de l’eau, de la nourriture ou des soins. Le
-            départ coûte 1 eau. Il peut revenir avec le butin, les mains vides,
-            ou ne jamais revenir.
+            Au jour 4, puis tous les six jours, un ami ni malade ni exposé, avec
+            au moins 1 point de moral, peut partir trois jours chercher de
+            l’eau, de la nourriture ou des soins. Le départ coûte 1 eau, sauf si
+            le stock est vide : il part alors sans gourde. Il peut revenir avec
+            le butin, les mains vides, ou ne jamais revenir.
           </dd>
         </div>
       </dl>
