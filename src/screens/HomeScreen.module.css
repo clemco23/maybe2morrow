@@ -91,7 +91,8 @@
   place-items: center;
   border: 1px solid #c48e5b;
   border-radius: 0.5rem;
-  background: #462a18 url('/assets/set/button.png') center / auto 100% no-repeat;
+  background: #462a18 url('/assets/set/button.webp') center / auto 100%
+    no-repeat;
   color: var(--text);
   font-family: var(--heading-font);
   font-size: 1.4rem;

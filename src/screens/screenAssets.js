@@ -1,0 +1,61 @@
+import { CHARACTERS, getCharacterPortrait } from '../game/characters.js'
+
+const setPath = import.meta.env.BASE_URL + 'assets/set/'
+const backgrounds = {
+  home: 'landingpage',
+  selection: 'perso-selected',
+  apartment: 'background',
+}
+
+async function decodeImage(url, crossOrigin) {
+  const image = new Image()
+  if (crossOrigin) image.crossOrigin = crossOrigin
+  image.src = url
+  await image.decode()
+  return image
+}
+
+export async function loadScreenAssets(name, game) {
+  const background = backgrounds[name]
+  const small = window.innerWidth * window.devicePixelRatio <= 1200
+  const backdrop = background
+    ? setPath + background + (small ? '-web-960.webp' : '-web.webp')
+    : undefined
+  const sources = [setPath + 'button.webp']
+  const portraits = []
+
+  if (backdrop) sources.push(backdrop)
+  if (name === 'selection') {
+    portraits.push(...CHARACTERS.map(({ portrait }) => portrait))
+  }
+  if (name === 'apartment') {
+    for (const character of game.characters) {
+      portraits.push(
+        character.portrait,
+        getCharacterPortrait({ ...character, status: 'sick' }),
+        getCharacterPortrait({ ...character, status: 'dead' }),
+      )
+    }
+  }
+
+  const fontLoads = [
+    document.fonts.load('1em Rubik'),
+    document.fonts.load('900 1em "Londrina Solid"'),
+  ]
+  if (name === 'intro') {
+    fontLoads.push(
+      document.fonts.load('1em "Intro Icons"', '\uf04b\uf028\uf6a9\uf051'),
+    )
+  }
+  const [images] = await Promise.all([
+    Promise.all([
+      ...sources.map((url) => decodeImage(url)),
+      // Use the same request mode as the CSS masks for the cast shadows.
+      ...portraits.map((url) => decodeImage(url, 'anonymous')),
+    ]),
+    ...fontLoads,
+  ])
+
+  // Keep the decoded images referenced while the destination is displayed.
+  return { backdrop, images }
+}

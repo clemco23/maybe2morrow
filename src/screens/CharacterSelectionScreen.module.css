@@ -3,7 +3,7 @@
   padding: clamp(1rem, 3.5vw, 3rem);
   background:
     linear-gradient(180deg, #20160dcc, #20160d6e 43%, #20160dd9),
-    url('/assets/set/perso-selected-web.webp') center / cover no-repeat,
+    var(--selection-backdrop) center / cover no-repeat,
     #21180f;
 }
 

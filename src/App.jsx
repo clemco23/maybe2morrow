@@ -1,21 +1,17 @@
-import {
-  lazy,
-  Suspense,
-  useEffect,
-  useRef,
-  useState,
-  useSyncExternalStore,
-} from 'react'
+import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useGameAudio } from './audio/useGameAudio.js'
 import AudioSettings from './components/AudioSettings.jsx'
 import { createGame } from './game/survival.js'
-import HomeScreen from './screens/HomeScreen.jsx'
 import IntroScreen from './screens/IntroScreen.jsx'
+import LoadingScreen from './screens/LoadingScreen.jsx'
+import { loadScreenAssets } from './screens/screenAssets.js'
 
-const CharacterSelectionScreen = lazy(
-  () => import('./screens/CharacterSelectionScreen.jsx'),
-)
-const ApartmentScreen = lazy(() => import('./screens/ApartmentScreen.jsx'))
+const screenLoaders = {
+  intro: async () => ({ default: IntroScreen }),
+  home: () => import('./screens/HomeScreen.jsx'),
+  selection: () => import('./screens/CharacterSelectionScreen.jsx'),
+  apartment: () => import('./screens/ApartmentScreen.jsx'),
+}
 
 const landscapeQuery = '(orientation: landscape)'
 
@@ -32,8 +28,9 @@ function isLandscape() {
 export default function App() {
   const landscape = useSyncExternalStore(subscribeToOrientation, isLandscape)
   const [hasEnteredLandscape, setHasEnteredLandscape] = useState(landscape)
-  const [screen, setScreen] = useState('intro')
-  const [initialGame, setInitialGame] = useState(null)
+  const [current, setCurrent] = useState(null)
+  const [destination, setDestination] = useState({ name: 'intro' })
+  const [loadFailed, setLoadFailed] = useState(false)
   const menuRef = useRef(null)
   const rotationTitleRef = useRef(null)
   const {
@@ -57,15 +54,105 @@ export default function App() {
     }
   }, [landscape])
 
+  useEffect(() => {
+    if (!landscape || !destination) return
+
+    const { name, game } = destination
+    const startedAt = performance.now()
+    let active = true
+    let revealTimer
+
+    function fail() {
+      if (!active) return
+      active = false
+      clearTimeout(deadline)
+      setLoadFailed(true)
+    }
+
+    const deadline = window.setTimeout(fail, 20000)
+    Promise.all([screenLoaders[name](), loadScreenAssets(name, game)]).then(
+      ([{ default: Screen }, assets]) => {
+        if (!active) return
+        clearTimeout(deadline)
+        revealTimer = window.setTimeout(
+          () => {
+            setCurrent({ name, Screen, assets, game })
+            setDestination(null)
+          },
+          Math.max(0, 280 - (performance.now() - startedAt)),
+        )
+      },
+      fail,
+    )
+
+    return () => {
+      active = false
+      clearTimeout(deadline)
+      clearTimeout(revealTimer)
+    }
+  }, [landscape, destination])
+
+  function goTo(name, game) {
+    setLoadFailed(false)
+    setDestination({ name, game })
+  }
+
   function enterApartment(selectedTeam) {
-    setInitialGame(createGame(selectedTeam, Math.random()))
-    setScreen('apartment')
+    goTo('apartment', createGame(selectedTeam, Math.random()))
   }
 
   function quitApartment() {
     stopGameSounds()
-    setInitialGame(null)
-    setScreen('home')
+    goTo('home')
+  }
+
+  function renderScreen() {
+    if (!current) return null
+    const { name, Screen, assets, game } = current
+
+    switch (name) {
+      case 'intro':
+        return (
+          <Screen
+            landscape={landscape && !destination}
+            onSkip={(event) => {
+              handleClick(event)
+              goTo('home')
+            }}
+            onFinish={() => goTo('home')}
+          />
+        )
+      case 'home':
+        return (
+          <Screen
+            backdrop={assets.backdrop}
+            onPlay={() => goTo('selection')}
+            audioSettings={audioSettings}
+          />
+        )
+      case 'selection':
+        return (
+          <>
+            <AudioSettings {...audioSettings} />
+            <Screen
+              backdrop={assets.backdrop}
+              onBack={() => goTo('home')}
+              onStart={enterApartment}
+              onSelectionLimit={playMenuError}
+            />
+          </>
+        )
+      case 'apartment':
+        return (
+          <Screen
+            backdrop={assets.backdrop}
+            initialGame={game}
+            audioSettings={audioSettings}
+            playGameSounds={playGameSounds}
+            onQuit={quitApartment}
+          />
+        )
+    }
   }
 
   return (
@@ -90,46 +177,19 @@ export default function App() {
           className="menu"
           hidden={!landscape}
           inert={!landscape}
-          onClickCapture={screen === 'intro' ? undefined : handleClick}
+          onClickCapture={current?.name === 'intro' ? undefined : handleClick}
         >
-          {screen === 'selection' ? <AudioSettings {...audioSettings} /> : null}
-
-          <Suspense
-            fallback={
-              <main className="loading-screen" role="status">
-                Chargement…
-              </main>
-            }
-          >
-            {screen === 'intro' ? (
-              <IntroScreen
-                landscape={landscape}
-                onSkip={(event) => {
-                  handleClick(event)
-                  setScreen('home')
-                }}
-                onFinish={() => setScreen('home')}
-              />
-            ) : screen === 'home' ? (
-              <HomeScreen
-                onPlay={() => setScreen('selection')}
-                audioSettings={audioSettings}
-              />
-            ) : screen === 'selection' ? (
-              <CharacterSelectionScreen
-                onBack={() => setScreen('home')}
-                onStart={enterApartment}
-                onSelectionLimit={playMenuError}
-              />
-            ) : (
-              <ApartmentScreen
-                initialGame={initialGame}
-                audioSettings={audioSettings}
-                playGameSounds={playGameSounds}
-                onQuit={quitApartment}
-              />
-            )}
-          </Suspense>
+          <div hidden={Boolean(destination)} inert={Boolean(destination)}>
+            {renderScreen()}
+          </div>
+          {destination ? (
+            <LoadingScreen
+              destination={destination.name}
+              failed={loadFailed}
+              onRetry={() => goTo(destination.name, destination.game)}
+              onBack={current ? () => setDestination(null) : undefined}
+            />
+          ) : null}
         </div>
       ) : null}
     </>

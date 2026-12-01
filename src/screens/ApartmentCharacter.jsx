@@ -52,6 +52,7 @@ export default function ApartmentCharacter({
             <span className={styles.castShadow} aria-hidden="true" />
             <img
               src={portrait}
+              crossOrigin="anonymous"
               alt=""
               width={character.width}
               height={character.height}
