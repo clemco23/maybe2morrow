@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react'
-import AudioSettings from '../components/AudioSettings.jsx'
-import GameRules from '../components/GameRules.jsx'
+import MenuControls from '../components/MenuControls.jsx'
 import styles from './HomeScreen.module.css'
 
 export default function HomeScreen({ backdrop, onPlay, audioSettings }) {
@@ -26,18 +25,11 @@ export default function HomeScreen({ backdrop, onPlay, audioSettings }) {
           Jouer
         </button>
       </div>
-      <div
+      <MenuControls
         className={styles.controls}
-        role="group"
-        aria-label="Commandes de l’accueil"
-      >
-        <AudioSettings
-          {...audioSettings}
-          triggerClassName={styles.iconButton}
-          iconOnly
-        />
-        <GameRules triggerClassName={styles.iconButton} />
-      </div>
+        label="Commandes de l’accueil"
+        audioSettings={audioSettings}
+      />
     </main>
   )
 }
