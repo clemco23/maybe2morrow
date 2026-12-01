@@ -95,6 +95,8 @@ export function createGame(
     lastCheckersDay: null,
     // Indexes of the anecdotes already told since the last full cycle.
     usedAnecdotes: [],
+    // What the daily draw produced, for the screen to animate.
+    today: null,
     moraleActionDay: null,
     log,
   }
@@ -339,13 +341,14 @@ const dailyEvents = {
       return {
         ...game,
         nala: { ...nala, captures, food, alive: food > 0 },
+        today: { mouse: 'caught' },
       }
     }
 
-    let next = game
+    let next = { ...game, today: { mouse: 'escaped' } }
     if (game.stock.food > 0) {
       log.push('Une souris s’échappe avec une portion de nourriture.')
-      next = { ...game, stock: { ...game.stock, food: game.stock.food - 1 } }
+      next = { ...next, stock: { ...game.stock, food: game.stock.food - 1 } }
     } else {
       log.push('Une souris fouille le garde-manger vide.')
     }
@@ -428,7 +431,12 @@ function nextDay(game, rolls) {
   state = advanceHealth(state, log)
 
   const eventStart = log.length
-  const { state: afterEvent, event } = resolveEvent(state, dice, log)
+  const { state: drawn, event } = resolveEvent(
+    { ...state, today: null },
+    dice,
+    log,
+  )
+  const afterEvent = { ...drawn, today: { event, ...drawn.today } }
   const closed = closeDay(afterEvent, log)
 
   // On a day with a death or the end of the game, the summary comes first

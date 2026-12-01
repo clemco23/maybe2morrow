@@ -1,6 +1,7 @@
 import {
   CHARACTERS,
   getCharacterPortrait,
+  MOUSE_SPRITE,
   NALA_PORTRAIT,
 } from '../game/characters.js'
 
@@ -35,6 +36,7 @@ export async function loadScreenAssets(name, game) {
     sources.push(NALA_PORTRAIT.src)
   }
   if (name === 'apartment') {
+    sources.push(MOUSE_SPRITE.src)
     if (game.nala) sources.push(NALA_PORTRAIT.src)
     for (const character of game.characters) {
       portraits.push(

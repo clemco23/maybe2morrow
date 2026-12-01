@@ -5,9 +5,19 @@ import MenuDialog from '../components/MenuDialog.jsx'
 import { createRolls, gameReducer } from '../game/survival.js'
 import ApartmentCharacter from './ApartmentCharacter.jsx'
 import ApartmentNala from './ApartmentNala.jsx'
+import ChangePops from './ChangePops.jsx'
 import EndingPanel from './EndingPanel.jsx'
 import ExpeditionPanel from './ExpeditionPanel.jsx'
+import { getGameChanges } from './gameChanges.js'
+import MouseRun from './MouseRun.jsx'
 import styles from './ApartmentScreen.module.css'
+
+// Keeps the previous state so the screen can animate what just changed.
+function trackGame(state, action) {
+  const game = gameReducer(state.game, action)
+  if (game === state.game) return state
+  return { game, previous: state.game, version: state.version + 1 }
+}
 
 const provisions = [
   { resource: 'food', label: 'Nourriture', icon: '🥫' },
@@ -26,7 +36,12 @@ export default function ApartmentScreen({
 }) {
   const titleRef = useRef(null)
   const journalRef = useRef(null)
-  const [game, dispatch] = useReducer(gameReducer, initialGame)
+  const [{ game, previous, version }, dispatch] = useReducer(trackGame, {
+    game: initialGame,
+    previous: null,
+    version: 0,
+  })
+  const changes = getGameChanges(previous, game)
   const previousGame = useRef(game)
   const nextDayRef = useRef(null)
   const [endingOpen, setEndingOpen] = useState(false)
@@ -85,7 +100,9 @@ export default function ApartmentScreen({
           </MenuDialog>
           <div className={styles.dayPanel}>
             <h1 ref={titleRef} tabIndex={-1} className={styles.title}>
-              Jour {game.day}
+              <span key={game.day} className={styles.dayText}>
+                Jour {game.day}
+              </span>
             </h1>
             <ul
               className={styles.stocks}
@@ -96,6 +113,12 @@ export default function ApartmentScreen({
                 <li key={resource}>
                   <span aria-hidden="true">{icon}</span> {label}{' '}
                   <strong>{game.stock[resource]}</strong>
+                  <ChangePops
+                    key={version}
+                    changes={changes.stock.filter(
+                      ({ key }) => key === resource,
+                    )}
+                  />
                 </li>
               ))}
             </ul>
@@ -124,6 +147,8 @@ export default function ApartmentScreen({
               game={game}
               onUseProvision={spendProvision}
               onComfort={comfort}
+              changes={changes.characters[character.id]}
+              version={version}
             />
           ))}
         </ul>
@@ -131,8 +156,14 @@ export default function ApartmentScreen({
         {game.nala ? (
           <ApartmentNala
             game={game}
+            changes={changes.nala}
+            version={version}
             onFeed={() => dispatch({ type: 'feed-nala' })}
           />
+        ) : null}
+
+        {game.today?.mouse ? (
+          <MouseRun key={game.day} outcome={game.today.mouse} />
         ) : null}
 
         <div
