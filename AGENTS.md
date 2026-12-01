@@ -42,6 +42,11 @@ Décisions prises en complément du PDF :
 - Une expédition refusée attend la prochaine occasion prévue (J4, J10, J16…).
 - Un ami peut partir en expédition avec au moins 1 point de nourriture et d’eau, au lieu des 3/5 du PDF, qui rendaient les départs trop rares. Tout ami vivant remplit donc cette condition. Il doit toujours être sain, non exposé et avoir au moins 1 point de moral.
 - Le départ coûte 1 eau du stock. Si le stock d’eau est vide, le voyageur part quand même, sans gourde, avec les mêmes chances : sinon, le groupe ne pourrait plus jamais retrouver d’eau. Il n’y a pas de coût en nourriture. `expeditionCost` calcule ce que le stock peut fournir.
+- Les anecdotes, joyeuses, ne visent qu’un ami présent, sain, avec du moral et plus d’1 point de nourriture et d’eau. Sans ami en forme, la journée est calme.
+- La plaque ne propose pas d’expédition si aucun ami ne peut partir. Elle affiche « Personne ne peut partir » et la fenêtre donne la raison de chacun.
+- Si tous les amis restés à l’appartement meurent pendant une expédition, **Jour suivant** devient **Attendre** suivi du nom du voyageur. L’action `wait-for-return` joue les jours vides d’un coup et garde leurs lignes notables, datées.
+- Si le dernier ami a disparu en expédition, la défaite s’annonce « Plus personne ne reste à l’appartement » plutôt que « Toute l’équipe a péri ».
+- Le contact avec une souris s’affiche « Contact souris », sans accord de genre.
 
 ## Portage React
 

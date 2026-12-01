@@ -229,8 +229,10 @@ function resolveEvent(game, dice, log) {
   return { state, event }
 }
 
+const NO_INCIDENT = 'Aucun nouvel incident aujourd’hui.'
+
 function noIncident(game, log) {
-  log.push('Aucun nouvel incident aujourd’hui.')
+  log.push(NO_INCIDENT)
   return game
 }
 
@@ -370,11 +372,18 @@ const dailyEvents = {
   },
 
   // Scenes are drawn without repeats until all eighteen have been told.
+  // They are cheerful, so they only feature a friend in good shape: not
+  // sick, not at 0 morale and not one ration away from death.
   anecdote(game, dice, log) {
-    const targets = game.characters.filter((character) =>
-      isPresent(game, character),
+    const targets = game.characters.filter(
+      (character) =>
+        isPresent(game, character) &&
+        character.status === 'healthy' &&
+        character.morale > 0 &&
+        character.food > 1 &&
+        character.water > 1,
     )
-    if (!targets.length) return noIncident(game, log)
+    if (!targets.length) return dailyEvents.calm(game, dice, log)
 
     const target = dice.pick(targets)
     const used =
@@ -393,6 +402,13 @@ const dailyEvents = {
   },
 }
 
+// A friend who never came back from an expedition has not necessarily died.
+export function lostHeadline(game) {
+  return game.characters.some(({ status }) => status === 'missing')
+    ? 'Plus personne ne reste à l’appartement'
+    : 'Toute l’équipe a péri'
+}
+
 // Step 4. Count the survivors and check whether the game is over.
 function closeDay(game, log) {
   // If the confinement ends during a mission, reveal its outcome now.
@@ -405,7 +421,7 @@ function closeDay(game, log) {
 
   if (survivors === 0) {
     outcome = 'lost'
-    log.unshift('Toute l’équipe a péri. La partie est terminée.')
+    log.unshift(lostHeadline(game) + '. La partie est terminée.')
   } else if (game.day >= game.lastDay) {
     outcome = 'won'
     log.unshift(
@@ -436,6 +452,7 @@ function nextDay(game, rolls) {
     dice,
     log,
   )
+  const eventLines = log.length - eventStart
   const afterEvent = { ...drawn, today: { event, ...drawn.today } }
   const closed = closeDay(afterEvent, log)
 
@@ -446,15 +463,50 @@ function nextDay(game, rolls) {
     game.characters.filter(isAlive).length
   if (event === 'anecdote' && (someoneDied || closed.outcome)) {
     // closeDay puts the end message first, which shifts the event lines.
+    // Lines written after the event, such as an expedition that ends with
+    // the confinement, are kept.
     const start = eventStart + (closed.outcome ? 1 : 0)
     return {
       ...closed,
-      log: closed.log.filter((_, index) => index < start),
+      log: closed.log.filter(
+        (_, index) => index < start || index >= start + eventLines,
+      ),
       usedAnecdotes: game.usedAnecdotes,
     }
   }
 
   return closed
+}
+
+// Everyone at home has died while a friend is away. There is nothing left
+// to do but wait for the traveler.
+export function isWaitingForReturn(game) {
+  return (
+    !game.outcome &&
+    Boolean(game.expedition) &&
+    !game.characters.some((character) => isPresent(game, character))
+  )
+}
+
+// Plays the empty days in one go. Their notable lines are kept, dated, before
+// the log of the day the wait ends.
+function waitForReturn(game, rollsByDay) {
+  if (!isWaitingForReturn(game)) return game
+
+  let state = game
+  const earlier = []
+  for (const rolls of rollsByDay) {
+    state = nextDay(state, rolls)
+    if (!isWaitingForReturn(state)) {
+      return { ...state, log: [...earlier, ...state.log] }
+    }
+    earlier.push(
+      ...state.log
+        .filter((line) => line !== NO_INCIDENT)
+        .map((line) => 'Jour ' + state.day + ' · ' + line),
+    )
+  }
+  return { ...state, log: earlier.length ? earlier : [NO_INCIDENT] }
 }
 
 // Expeditions: an opportunity on day 4, then every six days.
@@ -478,6 +530,10 @@ export function expeditionUnavailable(game) {
   if (!isExpeditionDay(game.day)) {
     return 'Prochaine occasion au jour ' + nextExpeditionDay(game.day) + '.'
   }
+  const someoneCanLeave = game.characters.some(
+    (character) => !travelerBlocker(game, character),
+  )
+  if (!someoneCanLeave) return 'Personne ne peut partir aujourd’hui.'
   return null
 }
 
@@ -496,7 +552,7 @@ export function expeditionCost(stock) {
 export function travelerBlocker(game, character) {
   if (!isPresent(game, character)) return 'Absent'
   if (character.status === 'sick') return 'Malade'
-  if (character.exposed) return 'Exposé, en attente du diagnostic'
+  if (character.exposed) return 'Contact avec une souris'
   if (
     character.food < EXPEDITION.minNeed ||
     character.water < EXPEDITION.minNeed
@@ -671,6 +727,8 @@ export function gameReducer(game, action) {
       )
     case 'next-day':
       return nextDay(game, action.rolls)
+    case 'wait-for-return':
+      return waitForReturn(game, action.rollsByDay)
     default:
       return game
   }
