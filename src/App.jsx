@@ -10,6 +10,7 @@ const screenLoaders = {
   home: () => import('./screens/HomeScreen.jsx'),
   selection: () => import('./screens/CharacterSelectionScreen.jsx'),
   apartment: () => import('./screens/ApartmentScreen.jsx'),
+  credits: () => import('./screens/CreditsScreen.jsx'),
 }
 
 const landscapeQuery = '(orientation: landscape)'
@@ -105,6 +106,11 @@ export default function App() {
     goTo('home')
   }
 
+  function replay() {
+    stopGameSounds()
+    goTo('selection')
+  }
+
   function renderScreen() {
     if (!current) return null
     const { name, Screen, assets, game } = current
@@ -147,6 +153,19 @@ export default function App() {
             audioSettings={audioSettings}
             playGameSounds={playGameSounds}
             onQuit={quitApartment}
+            onReplay={replay}
+            onCredits={() => {
+              stopGameSounds()
+              goTo('credits')
+            }}
+          />
+        )
+      case 'credits':
+        return (
+          <Screen
+            backdrop={assets.backdrop}
+            onReplay={() => goTo('selection')}
+            onHome={() => goTo('home')}
           />
         )
     }

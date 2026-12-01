@@ -12,6 +12,10 @@
   background: #462818;
 }
 
+.scene {
+  display: contents;
+}
+
 .ambientBackdrop,
 .backdrop,
 .screen::before {
