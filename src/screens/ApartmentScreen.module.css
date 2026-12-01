@@ -1,12 +1,14 @@
 .screen {
   --control-inset: clamp(0.75rem, 2.8vw, 2.75rem);
-  --room-width: min(100vw, calc(100svh * 1920 / 1081));
-  --room-height: min(100svh, calc(100vw * 1081 / 1920));
+  --room-width: min(100vw, calc(100dvh * 1920 / 1081));
+  --room-height: min(100dvh, calc(100vw * 1081 / 1920));
+  /* Distance from the bottom of the screen to the bottom of the room. */
+  --room-bottom: calc((100dvh - var(--room-height)) / 2);
   --horizontal-fade: clamp(1.2rem, calc(var(--room-width) * 0.05), 4.75rem);
   --vertical-fade: clamp(0.75rem, calc(var(--room-height) * 0.05), 3.25rem);
   position: relative;
   isolation: isolate;
-  min-block-size: 100svh;
+  min-block-size: 100dvh;
   overflow: clip;
   padding: var(--control-inset);
   background: #462818;
@@ -42,10 +44,10 @@
 
 .backdrop img {
   position: absolute;
-  inset-block-start: 50%;
+  inset-block-end: var(--room-bottom);
   inset-inline-start: 50%;
   display: block;
-  translate: -50% -50%;
+  translate: -50% 0;
   inline-size: var(--room-width);
   block-size: var(--room-height);
   object-fit: contain;
@@ -195,9 +197,7 @@
   --portrait-height: clamp(5rem, calc(var(--room-height) * 0.44), 24rem);
   position: absolute;
   inset-inline-start: calc(50% + var(--room-width) * 0.024);
-  inset-block-end: calc(
-    (100% - var(--room-height)) / 2 + var(--room-height) * 0.032
-  );
+  inset-block-end: calc(var(--room-bottom) + var(--room-height) * 0.032);
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   align-items: end;
@@ -296,7 +296,7 @@
   content: '';
   inset-block-end: -0.45rem;
   inline-size: 58%;
-  block-size: clamp(0.7rem, 2.3svh, 1.35rem);
+  block-size: clamp(0.7rem, 2.3dvh, 1.35rem);
   translate: -50% 0;
   background: radial-gradient(
     ellipse,
@@ -408,9 +408,7 @@
 .nala {
   position: absolute;
   inset-inline-start: calc(50% + var(--room-width) * 0.262);
-  inset-block-end: calc(
-    (100% - var(--room-height)) / 2 + var(--room-height) * 0.04
-  );
+  inset-block-end: calc(var(--room-bottom) + var(--room-height) * 0.04);
   display: grid;
   justify-items: center;
   gap: 0.35rem;
@@ -466,7 +464,7 @@
   inset-inline-start: var(--control-inset);
   inset-block-end: var(--control-inset);
   inline-size: min(25vw, 21rem);
-  max-block-size: min(25svh, 12rem);
+  max-block-size: min(25dvh, 12rem);
   overflow: auto;
   padding: clamp(0.45rem, 1.15vw, 0.9rem);
   border: 1px solid #a0704a;
@@ -510,26 +508,55 @@
   }
 }
 
+/* Short screens, such as phones in landscape. The room grows and loses a
+   little of its ceiling, never its floor. The day, the provisions and the
+   expedition plaque share one row, and the provisions keep only their icon. */
 @media (max-height: 32rem) {
   .screen {
-    --control-inset: clamp(0.55rem, 2.25vh, 1rem);
+    --control-inset: clamp(0.5rem, 2.25vh, 1rem);
+    --room-height: min(calc(100dvh / 0.8), calc(100vw * 1081 / 1920));
+    --room-width: min(100vw, calc(100dvh / 0.8 * 1920 / 1081));
+    --room-bottom: max(0px, calc((100dvh - var(--room-height)) / 2));
   }
 
-  .title {
-    font-size: clamp(1.5rem, 3.6vw, 2.25rem);
-  }
-}
-
-/* Short screens: the expedition plaque joins the provisions row. */
-@media (max-height: 32rem) {
   .dayPanel {
-    grid-template-columns: auto auto;
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 0.3rem 0.4rem;
+    justify-content: center;
+    gap: 0.3rem;
   }
 
   .title {
-    grid-column: 1 / -1;
+    margin-inline-end: 0.15rem;
+    font-size: clamp(1.35rem, 3.4vw, 2rem);
+  }
+
+  .stocks {
+    gap: 0.3rem;
+  }
+
+  /* Leave room for the gauges under the top row on the lowest screens. */
+  .team {
+    --portrait-height: clamp(
+      5rem,
+      min(calc(var(--room-height) * 0.44), calc(100dvh - 7.5rem)),
+      24rem
+    );
+  }
+
+  .stockLabel {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .gauges {
+    gap: 0.08rem;
+    padding: 0.16rem 0.28rem;
   }
 }
 
