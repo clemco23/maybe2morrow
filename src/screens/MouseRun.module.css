@@ -1,0 +1,162 @@
+/* The track is a point on the floor, moved across the room. */
+.track {
+  --mouse-size: clamp(2.2rem, calc(var(--room-height) * 0.085), 5.5rem);
+  position: absolute;
+  z-index: 1;
+  inset-inline-start: 50%;
+  inset-block-end: calc(
+    (100% - var(--room-height)) / 2 + var(--room-height) * 0.025
+  );
+  inline-size: var(--mouse-size);
+  pointer-events: none;
+}
+
+/* Escape: in from the stairs, a pause at the pantry, out to the left. */
+.track[data-outcome='escaped'] {
+  animation: escape 4.2s 0.6s linear both;
+}
+
+/* Capture: in from the left, straight at Nala. */
+.track[data-outcome='caught'] {
+  animation: charge 2.6s 0.6s cubic-bezier(0.3, 0.1, 0.6, 1) both;
+}
+
+.runner {
+  position: relative;
+  display: block;
+}
+
+.track[data-outcome='escaped'] .runner {
+  scale: -1 1;
+}
+
+.track[data-outcome='caught'] .runner {
+  animation: vanish 2.6s 0.6s linear both;
+}
+
+.mouse {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  filter: drop-shadow(0.15rem 0.25rem 0.15rem #1b0d0699);
+  transform-origin: center bottom;
+  animation: scurry 0.16s ease-in-out infinite alternate;
+}
+
+/* The stolen portion appears once the mouse leaves the pantry. */
+.loot {
+  position: absolute;
+  inset-block-start: -10%;
+  inset-inline-start: 68%;
+  font-size: calc(var(--mouse-size) * 0.38);
+  opacity: 0;
+  animation: grab 4.2s 0.6s step-end both;
+}
+
+.puff {
+  position: absolute;
+  inset: -40%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    #fff6e3 0 22%,
+    #f3e2c6b3 38%,
+    transparent 66%
+  );
+  opacity: 0;
+  animation: puff 2.6s 0.6s ease-out both;
+}
+
+@keyframes escape {
+  from {
+    opacity: 0;
+    translate: calc(var(--room-width) * 0.5) 0;
+  }
+  4% {
+    opacity: 1;
+  }
+  40% {
+    translate: calc(var(--room-width) * 0.06) 0;
+  }
+  58% {
+    translate: calc(var(--room-width) * 0.06) 0;
+  }
+  96% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    translate: calc(var(--room-width) * -0.55) 0;
+  }
+}
+
+@keyframes grab {
+  from {
+    opacity: 0;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes charge {
+  from {
+    translate: calc(var(--room-width) * -0.55) 0;
+  }
+  78% {
+    translate: calc(var(--room-width) * 0.19) 0;
+  }
+  to {
+    translate: calc(var(--room-width) * 0.21) 0;
+  }
+}
+
+/* The mouse shrinks away while the puff takes its place. */
+@keyframes vanish {
+  from {
+    opacity: 0;
+  }
+  6%,
+  78% {
+    opacity: 1;
+    scale: 1;
+  }
+  88%,
+  to {
+    opacity: 0;
+    scale: 0.4;
+  }
+}
+
+@keyframes puff {
+  0%,
+  76% {
+    opacity: 0;
+    scale: 0.2;
+  }
+  84% {
+    opacity: 1;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 1.5;
+  }
+}
+
+@keyframes scurry {
+  from {
+    translate: 0 0;
+    rotate: -3deg;
+  }
+  to {
+    translate: 0 -9%;
+    rotate: 3deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    display: none;
+  }
+}

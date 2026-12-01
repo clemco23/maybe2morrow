@@ -8,6 +8,7 @@ import {
   MAX_NEED,
   nextCheckersDay,
 } from '../game/survival.js'
+import ChangePops from './ChangePops.jsx'
 import styles from './ApartmentScreen.module.css'
 
 const actions = [
@@ -50,6 +51,8 @@ export default function ApartmentCharacter({
   game,
   onUseProvision,
   onComfort,
+  changes,
+  version,
 }) {
   const portrait = getCharacterPortrait(character)
   const moraleHint = describeMorale(game)
@@ -61,7 +64,9 @@ export default function ApartmentCharacter({
       className={styles.character}
       data-away={away}
       data-missing={character.status === 'missing'}
+      data-status={character.status}
     >
+      <ChangePops key={version} changes={changes} />
       {character.status === 'missing' ? (
         <span className={styles.awayTag}>❔ Sans nouvelles</span>
       ) : null}

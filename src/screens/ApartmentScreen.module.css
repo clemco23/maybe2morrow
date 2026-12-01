@@ -211,6 +211,7 @@
 
 .character {
   --portrait-scale: 1;
+  position: relative;
   display: grid;
   justify-items: center;
   gap: 0.35rem;
@@ -461,6 +462,7 @@
 
 .journal {
   position: absolute;
+  z-index: 2;
   inset-inline-start: var(--control-inset);
   inset-block-end: var(--control-inset);
   inline-size: min(25vw, 21rem);
@@ -528,5 +530,90 @@
 
   .title {
     grid-column: 1 / -1;
+  }
+}
+
+/* Living friends breathe gently, each at a slightly different pace. */
+.character:is([data-status='healthy'], [data-status='sick']):not(
+    [data-away='true']
+  )
+  .avatar
+  img {
+  transform-origin: center bottom;
+  animation: breathe 3.8s ease-in-out infinite;
+}
+
+.character:nth-child(2) .avatar img {
+  animation-duration: 4.3s;
+  animation-delay: -1.2s;
+}
+
+.character:nth-child(3) .avatar img {
+  animation-duration: 3.5s;
+  animation-delay: -2.1s;
+}
+
+.character:nth-child(4) .avatar img {
+  animation-duration: 4.6s;
+  animation-delay: -0.6s;
+}
+
+@keyframes breathe {
+  0%,
+  100% {
+    scale: 1 1;
+  }
+  50% {
+    scale: 1.008 1.018;
+  }
+}
+
+/* The day number lands like a stamp each morning. */
+.dayText {
+  display: inline-block;
+  animation: stamp 0.6s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+@keyframes stamp {
+  from {
+    opacity: 0;
+    scale: 1.6;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+
+.stocks li {
+  position: relative;
+}
+
+/* Nala leaps on the mouse when it reaches her. */
+.nala[data-pounce='true'] .nalaAvatar img {
+  animation: pounce 0.75s 2.35s ease-in-out both;
+}
+
+@keyframes pounce {
+  0%,
+  100% {
+    translate: 0 0;
+    rotate: 0deg;
+  }
+  40% {
+    translate: -45% -40%;
+    rotate: -12deg;
+  }
+  70% {
+    translate: -70% 0;
+    rotate: 0deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .character .avatar img,
+  .dayText,
+  .nala .nalaAvatar img {
+    animation: none;
   }
 }
