@@ -1,9 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
+import MenuControls from '../components/MenuControls.jsx'
 import { CHARACTERS, TEAM_SIZE } from '../game/characters.js'
 import styles from './CharacterSelectionScreen.module.css'
 
 export default function CharacterSelectionScreen({
   backdrop,
+  audioSettings,
   onBack,
   onStart,
   onSelectionLimit,
@@ -41,13 +43,15 @@ export default function CharacterSelectionScreen({
       style={{ '--selection-backdrop': `url("${backdrop}")` }}
     >
       <div className={styles.layout}>
-        <button
-          type="button"
-          className={'secondary-button ' + styles.back}
-          onClick={onBack}
-        >
-          Accueil
-        </button>
+        <div className={styles.topBar}>
+          <button type="button" className="secondary-button" onClick={onBack}>
+            Accueil
+          </button>
+          <MenuControls
+            label="Commandes de la sélection"
+            audioSettings={audioSettings}
+          />
+        </div>
 
         <section className={styles.panel} aria-labelledby="selection-title">
           <div className={styles.header}>

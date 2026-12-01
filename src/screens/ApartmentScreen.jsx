@@ -1,7 +1,6 @@
 import { useEffect, useReducer, useRef } from 'react'
 import { getGameSoundCues } from '../audio/getGameSoundCues.js'
-import AudioSettings from '../components/AudioSettings.jsx'
-import GameRules from '../components/GameRules.jsx'
+import MenuControls from '../components/MenuControls.jsx'
 import MenuDialog from '../components/MenuDialog.jsx'
 import { gameReducer } from '../game/survival.js'
 import ApartmentCharacter from './ApartmentCharacter.jsx'
@@ -64,7 +63,7 @@ export default function ApartmentScreen({
       <header className={styles.toolbar}>
         <MenuDialog
           title="Quitter la partie"
-          triggerClassName={styles.iconButton + ' ' + styles.quitControl}
+          triggerClassName={'icon-button ' + styles.quitControl}
           iconOnly
           icon={<span className={styles.exitIcon} aria-hidden="true" />}
           onConfirm={onQuit}
@@ -89,18 +88,11 @@ export default function ApartmentScreen({
             ))}
           </ul>
         </div>
-        <div
+        <MenuControls
           className={styles.controls}
-          role="group"
-          aria-label="Commandes de l’appartement"
-        >
-          <AudioSettings
-            {...audioSettings}
-            triggerClassName={styles.iconButton}
-            iconOnly
-          />
-          <GameRules triggerClassName={styles.iconButton} />
-        </div>
+          label="Commandes de l’appartement"
+          audioSettings={audioSettings}
+        />
       </header>
 
       <ul className={styles.team} aria-label="Ton équipe" role="list">

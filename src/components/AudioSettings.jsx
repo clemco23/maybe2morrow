@@ -5,7 +5,7 @@ export default function AudioSettings({
   settings,
   onChange,
   iconOnly = false,
-  triggerClassName = 'secondary-button ' + styles.trigger,
+  triggerClassName,
 }) {
   return (
     <MenuDialog
