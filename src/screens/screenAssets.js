@@ -9,6 +9,7 @@ const backgrounds = {
   home: 'landingpage',
   selection: 'perso-selected',
   apartment: 'background',
+  credits: 'end',
 }
 
 async function decodeImage(url, crossOrigin) {
@@ -53,7 +54,7 @@ export async function loadScreenAssets(name, game) {
       document.fonts.load('1em "Game Icons"', '\uf04b\uf028\uf6a9\uf051'),
     )
   }
-  if (name === 'selection') {
+  if (name === 'selection' || name === 'credits') {
     fontLoads.push(document.fonts.load('1em "Game Icons"', '\uf015'))
   }
   const [images] = await Promise.all([

@@ -6,6 +6,7 @@ const messages = {
   home: 'Chargement de l’accueil…',
   selection: 'Chargement des personnages…',
   apartment: 'Chargement de l’appartement…',
+  credits: 'Chargement des crédits…',
 }
 
 export default function LoadingScreen({
