@@ -3,6 +3,7 @@ import MenuDialog from '../components/MenuDialog.jsx'
 import { DIFFICULTIES, EXPEDITION, START } from '../game/balance.js'
 import {
   createRolls,
+  expeditionCost,
   expeditionUnavailable,
   nextExpeditionDay,
   travelerBlocker,
@@ -166,8 +167,11 @@ function ExpeditionForm({
       </fieldset>
 
       <p className={styles.summary}>
-        <strong>Coût</strong> 1 eau · <strong>Retour</strong> jour{' '}
-        {game.day + EXPEDITION.duration} ·{' '}
+        <strong>Coût</strong>{' '}
+        {expeditionCost(game.stock).water
+          ? expeditionCost(game.stock).water + ' eau'
+          : 'aucun, départ sans gourde'}{' '}
+        · <strong>Retour</strong> jour {game.day + EXPEDITION.duration} ·{' '}
         <strong>{DIFFICULTIES[game.difficulty].label}</strong> {chances.loot} %
         avec le butin, {chances.empty} % les mains vides, {chances.lost} % de
         disparition
