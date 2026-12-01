@@ -115,6 +115,29 @@ h1:focus {
   line-height: 1.5;
 }
 
+.rotation-copy strong {
+  color: var(--accent);
+  font-weight: 400;
+}
+
+.rotation-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.6rem;
+  margin-block-start: 0.4rem;
+}
+
+.rotation-actions a {
+  text-decoration: none;
+}
+
+.rotation-link {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+  user-select: all;
+}
+
 .secondary-button {
   display: inline-flex;
   min-block-size: 2.75rem;
