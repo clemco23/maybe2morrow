@@ -97,7 +97,7 @@ export default function App() {
   }
 
   function enterApartment(selectedTeam) {
-    goTo('apartment', createGame(selectedTeam, Math.random()))
+    goTo('apartment', createGame(selectedTeam))
   }
 
   function quitApartment() {
