@@ -2,7 +2,7 @@ import { useEffect, useReducer, useRef } from 'react'
 import { getGameSoundCues } from '../audio/getGameSoundCues.js'
 import MenuControls from '../components/MenuControls.jsx'
 import MenuDialog from '../components/MenuDialog.jsx'
-import { gameReducer } from '../game/survival.js'
+import { createRolls, gameReducer } from '../game/survival.js'
 import ApartmentCharacter from './ApartmentCharacter.jsx'
 import styles from './ApartmentScreen.module.css'
 
@@ -41,14 +41,7 @@ export default function ApartmentScreen({
   }, [game, playGameSounds])
 
   function advanceDay() {
-    dispatch({
-      type: 'next-day',
-      rolls: {
-        event: Math.random(),
-        target: Math.random(),
-        loss: Math.random(),
-      },
-    })
+    dispatch({ type: 'next-day', rolls: createRolls() })
   }
 
   function spendProvision(characterId, resource) {
