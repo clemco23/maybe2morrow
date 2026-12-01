@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useGameAudio } from './audio/useGameAudio.js'
+import RotationScreen from './components/RotationScreen.jsx'
 import { createGame } from './game/survival.js'
 import IntroScreen from './screens/IntroScreen.jsx'
 import LoadingScreen from './screens/LoadingScreen.jsx'
@@ -173,19 +174,7 @@ export default function App() {
 
   return (
     <>
-      {landscape ? null : (
-        <main className="rotation-screen">
-          <div className="rotation-copy">
-            <span className="rotation-icon" aria-hidden="true">
-              ↻
-            </span>
-            <h1 ref={rotationTitleRef} tabIndex={-1}>
-              Passe en mode paysage
-            </h1>
-            <p>Tourne ton téléphone ou élargis la fenêtre pour jouer.</p>
-          </div>
-        </main>
-      )}
+      {landscape ? null : <RotationScreen titleRef={rotationTitleRef} />}
 
       {hasEnteredLandscape ? (
         <div
