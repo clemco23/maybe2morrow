@@ -209,6 +209,18 @@
   translate: -50% 0;
 }
 
+/* The team and Nala boxes reach up to the top row on short screens. Only
+   their buttons and dialogs catch taps, so the plaque above stays usable. */
+.team,
+.nala {
+  pointer-events: none;
+}
+
+.team :is(button, dialog),
+.nala :is(button, dialog) {
+  pointer-events: auto;
+}
+
 .character {
   --portrait-scale: 1;
   position: relative;
@@ -557,6 +569,16 @@
   .gauges {
     gap: 0.08rem;
     padding: 0.16rem 0.28rem;
+  }
+
+  /* The wider room pushes Nala towards the next day button. */
+  .nala {
+    inset-inline-start: calc(50% + var(--room-width) * 0.252);
+  }
+
+  .screen .nextDay {
+    inline-size: clamp(6rem, 16vw, 12rem);
+    font-size: clamp(0.92rem, 2vw, 1.5rem);
   }
 }
 

@@ -214,6 +214,8 @@
 }
 
 .name {
+  /* A long name may spill over the next card: a tap there picks that card. */
+  pointer-events: none;
   padding: 0.15em 0.6em;
   border-radius: 0.3em;
   background: #3d1d0dd9;
@@ -381,28 +383,62 @@
     gap: calc(var(--art-height) * 0.01);
   }
 
+  /* The plaques are too small for a finger inside the sign. They move to
+     the floor, on either side of the start button, at its height. The
+     board starts at 18.5% of the art, is 48.5% tall and 62% wide. */
   .portrait {
-    block-size: calc(var(--art-height) * 0.2);
+    block-size: calc(var(--art-height) * 0.25);
   }
 
   .options {
-    flex-wrap: nowrap;
-    gap: 0.6em;
-    font-size: 0.6rem;
+    --start-width: max(7rem, calc(var(--art-width) * 0.17));
+    position: absolute;
+    inset-block-start: calc((79 - 18.5) / 48.5 * 100%);
+    inset-inline-start: calc(-19 / 62 * 100%);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--start-width) minmax(0, 1fr);
+    align-items: center;
+    column-gap: 0.75rem;
+    inline-size: calc(100 / 62 * 100%);
+    block-size: calc(var(--start-width) * 221 / 610);
+    font-size: 0.8rem;
   }
 
   .difficulty {
-    gap: 0.3em;
+    grid-column: 1;
+    justify-self: end;
+    gap: 0.35rem;
+  }
+
+  .difficulty legend {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
   .choice,
   .nalaChoice {
-    padding: 0.25em 0.5em;
-    border-width: 1px;
+    min-block-size: 2.5rem;
+    padding: 0.3em 0.7em;
+  }
+
+  .nalaChoice {
+    grid-column: 3;
+    justify-self: start;
+    padding-inline-start: 0.4em;
+    white-space: nowrap;
   }
 
   .nalaChoice img {
-    block-size: 2em;
+    block-size: 2.2rem;
+    margin-block: -0.4rem 0;
+  }
+
+  .nalaChoice small {
+    font-size: 0.8125rem;
   }
 
   .back,
