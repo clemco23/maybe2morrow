@@ -55,6 +55,13 @@ export const NALA_PORTRAIT = {
   height: 320,
 }
 
+// The mouse from the home screen billboard, facing right.
+export const MOUSE_SPRITE = {
+  src: assetsDirectory + 'set/mouse.webp',
+  width: 189,
+  height: 180,
+}
+
 export function getCharacterPortrait(character) {
   // A missing friend keeps the usual portrait, greyed out by the screen.
   if (character.status === 'healthy' || character.status === 'missing') {

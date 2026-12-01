@@ -2,6 +2,7 @@ import MenuDialog from '../components/MenuDialog.jsx'
 import { NALA_PORTRAIT } from '../game/characters.js'
 import { canFeedNala, NALA_MAX_FOOD, nalaIsResting } from '../game/survival.js'
 import { Gauge } from './ApartmentCharacter.jsx'
+import ChangePops from './ChangePops.jsx'
 import styles from './ApartmentScreen.module.css'
 
 function describeNala(game) {
@@ -19,11 +20,16 @@ function feedLabel(game) {
   return hungry ? 'Nourrir et relancer la chasse · +1' : 'Relancer la chasse'
 }
 
-export default function ApartmentNala({ game, onFeed }) {
+export default function ApartmentNala({ game, onFeed, changes, version }) {
   const { alive, food } = game.nala
 
   return (
-    <div className={styles.nala} data-alive={alive}>
+    <div
+      className={styles.nala}
+      data-alive={alive}
+      data-pounce={game.today?.mouse === 'caught'}
+    >
+      <ChangePops key={version} changes={changes} />
       {alive ? (
         <div className={styles.gauges}>
           <Gauge
@@ -44,7 +50,7 @@ export default function ApartmentNala({ game, onFeed }) {
         triggerClassName={styles.characterButton}
         iconOnly
         icon={
-          <span className={styles.nalaAvatar}>
+          <span key={game.day} className={styles.nalaAvatar}>
             <img
               src={NALA_PORTRAIT.src}
               alt=""

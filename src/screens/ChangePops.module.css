@@ -1,0 +1,73 @@
+.pops {
+  position: absolute;
+  z-index: 3;
+  inset-block-end: 100%;
+  inset-inline-start: 50%;
+  display: flex;
+  gap: 0.3rem;
+  translate: -50% 0;
+  pointer-events: none;
+  white-space: nowrap;
+}
+
+.pops span {
+  padding: 0.1em 0.45em;
+  border-radius: 0.4em;
+  background: #25160fe8;
+  font-family: var(--heading-font);
+  font-size: clamp(0.85rem, 1.3vw, 1.2rem);
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  animation: rise 1.9s ease-out both;
+}
+
+.pops span[data-sign='up'] {
+  color: #9be37a;
+}
+
+.pops span[data-sign='down'] {
+  color: #ff8a6b;
+}
+
+.pops span:nth-child(2) {
+  animation-delay: 0.12s;
+}
+
+.pops span:nth-child(3) {
+  animation-delay: 0.24s;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    translate: 0 40%;
+  }
+  15% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  70% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    translate: 0 -90%;
+  }
+}
+
+@keyframes fade {
+  from,
+  70% {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+/* Without motion, the change still shows, then fades in place. */
+@media (prefers-reduced-motion: reduce) {
+  .pops span {
+    animation-name: fade;
+  }
+}
