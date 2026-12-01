@@ -8,6 +8,13 @@
   white-space: nowrap;
 }
 
+/* Big enough for a finger on a phone in landscape. */
+@media (max-height: 32rem) {
+  .trigger {
+    min-block-size: 2rem;
+  }
+}
+
 .trigger:hover {
   background: #4b3321;
 }
