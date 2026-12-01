@@ -55,13 +55,6 @@ h1:focus {
   position: relative;
 }
 
-.loading-screen {
-  display: grid;
-  min-block-size: 100svh;
-  place-items: center;
-  padding: 1.5rem;
-}
-
 .rotation-screen {
   display: grid;
   min-block-size: 100svh;
@@ -130,7 +123,7 @@ h1:focus {
   padding: 0.65rem 1.45rem;
   border: 0;
   border-radius: 0.3rem;
-  background: transparent url('/assets/set/button.png') center / 100% 100%
+  background: transparent url('/assets/set/button.webp') center / 100% 100%
     no-repeat;
   color: var(--text);
   font-family: var(--heading-font);

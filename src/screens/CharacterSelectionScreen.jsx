@@ -3,6 +3,7 @@ import { CHARACTERS, TEAM_SIZE } from '../game/characters.js'
 import styles from './CharacterSelectionScreen.module.css'
 
 export default function CharacterSelectionScreen({
+  backdrop,
   onBack,
   onStart,
   onSelectionLimit,
@@ -35,7 +36,10 @@ export default function CharacterSelectionScreen({
   }
 
   return (
-    <main className={styles.screen}>
+    <main
+      className={styles.screen}
+      style={{ '--selection-backdrop': `url("${backdrop}")` }}
+    >
       <div className={styles.layout}>
         <button
           type="button"
@@ -114,6 +118,7 @@ function CharacterCard({ character, selected, unavailable, onToggle }) {
       <img
         className={styles.portrait}
         src={character.portrait}
+        crossOrigin="anonymous"
         alt=""
         width={character.width}
         height={character.height}

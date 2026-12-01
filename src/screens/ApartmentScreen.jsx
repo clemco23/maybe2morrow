@@ -7,8 +7,6 @@ import { gameReducer } from '../game/survival.js'
 import ApartmentCharacter from './ApartmentCharacter.jsx'
 import styles from './ApartmentScreen.module.css'
 
-const backdropPath = import.meta.env.BASE_URL + 'assets/set/background-web'
-
 const provisions = [
   { resource: 'food', label: 'Nourriture', icon: '🥫' },
   { resource: 'water', label: 'Eau', icon: '💧' },
@@ -16,6 +14,7 @@ const provisions = [
 ]
 
 export default function ApartmentScreen({
+  backdrop,
   initialGame,
   audioSettings,
   playGameSounds,
@@ -59,8 +58,8 @@ export default function ApartmentScreen({
 
   return (
     <main className={styles.screen} aria-label="L’appartement">
-      <RoomBackdrop className={styles.ambientBackdrop} />
-      <RoomBackdrop className={styles.backdrop} priority="high" />
+      <RoomBackdrop className={styles.ambientBackdrop} src={backdrop} />
+      <RoomBackdrop className={styles.backdrop} src={backdrop} />
 
       <header className={styles.toolbar}>
         <MenuDialog
@@ -143,20 +142,10 @@ export default function ApartmentScreen({
   )
 }
 
-function RoomBackdrop({ className, priority }) {
+function RoomBackdrop({ className, src }) {
   return (
-    <picture className={className} aria-hidden="true">
-      <source
-        media="(max-width: 44rem), (max-width: 60rem) and (max-height: 34rem)"
-        srcSet={backdropPath + '-960.webp 1x, ' + backdropPath + '.webp 2x'}
-      />
-      <img
-        src={backdropPath + '.webp'}
-        alt=""
-        width={1920}
-        height={1081}
-        fetchPriority={priority}
-      />
-    </picture>
+    <div className={className} aria-hidden="true">
+      <img src={src} alt="" width={1920} height={1081} />
+    </div>
   )
 }

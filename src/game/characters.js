@@ -7,42 +7,42 @@ export const CHARACTERS = [
   {
     id: 'adrien',
     name: 'Adrien',
-    portrait: portraitDirectory + 'adrien.png',
+    portrait: portraitDirectory + 'adrien.webp',
     width: 201,
     height: 379,
   },
   {
     id: 'clement',
     name: 'Clément',
-    portrait: portraitDirectory + 'clément.png',
+    portrait: portraitDirectory + 'clément.webp',
     width: 168,
     height: 378,
   },
   {
     id: 'estelle',
     name: 'Estelle',
-    portrait: portraitDirectory + 'estelle.png',
+    portrait: portraitDirectory + 'estelle.webp',
     width: 201,
     height: 380,
   },
   {
     id: 'islem',
     name: 'Islem',
-    portrait: portraitDirectory + 'islem.png',
+    portrait: portraitDirectory + 'islem.webp',
     width: 251,
     height: 379,
   },
   {
     id: 'rudy',
     name: 'Rudy',
-    portrait: portraitDirectory + 'rudy.png',
+    portrait: portraitDirectory + 'rudy.webp',
     width: 186,
     height: 378,
   },
   {
     id: 'zely',
     name: 'Zély',
-    portrait: portraitDirectory + 'zély.png',
+    portrait: portraitDirectory + 'zély.webp',
     width: 200,
     height: 377,
   },
@@ -54,6 +54,6 @@ export function getCharacterPortrait(character) {
   const folder = character.status === 'sick' ? 'sick' : 'death'
   const filename = character.portrait.split('/').at(-1)
   return (
-    assetsDirectory + folder + '/' + filename.replace('.png', folder + '.png')
+    assetsDirectory + folder + '/' + filename.replace('.webp', folder + '.webp')
   )
 }
