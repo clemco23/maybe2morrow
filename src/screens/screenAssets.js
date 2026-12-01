@@ -44,8 +44,11 @@ export async function loadScreenAssets(name, game) {
   ]
   if (name === 'intro') {
     fontLoads.push(
-      document.fonts.load('1em "Intro Icons"', '\uf04b\uf028\uf6a9\uf051'),
+      document.fonts.load('1em "Game Icons"', '\uf04b\uf028\uf6a9\uf051'),
     )
+  }
+  if (name === 'selection') {
+    fontLoads.push(document.fonts.load('1em "Game Icons"', '\uf015'))
   }
   const [images] = await Promise.all([
     Promise.all([

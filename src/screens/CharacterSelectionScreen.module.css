@@ -1,109 +1,185 @@
 .screen {
+  --art-width: min(100vw, calc(100svh * 16 / 9));
+  --art-height: min(100svh, calc(100vw * 9 / 16));
+  --ink: #3d1d0d;
+  position: relative;
+  display: grid;
   min-block-size: 100svh;
-  padding: clamp(1rem, 3.5vw, 3rem);
-  background:
-    linear-gradient(180deg, #20160dcc, #20160d6e 43%, #20160dd9),
-    var(--selection-backdrop) center / cover no-repeat,
-    #21180f;
+  place-items: center;
+  overflow: clip;
+  isolation: isolate;
+  background: #21180f;
 }
 
-.layout {
+.ambient {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  filter: blur(1.5rem) brightness(0.7);
+  transform: scale(1.05);
+}
+
+.ambient img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.stage {
+  position: relative;
+  inline-size: var(--art-width);
+  block-size: var(--art-height);
+}
+
+.scenery {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+/* The title sits on the narrow top plank of the sign. */
+.title {
+  position: absolute;
+  inset-inline: 18% 18%;
+  inset-block-start: 8%;
+  block-size: 8.6%;
   display: grid;
-  gap: clamp(1rem, 3vh, 2rem);
-  inline-size: min(100%, 75rem);
-  margin-inline: auto;
-}
-
-.topBar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
-.panel {
-  display: grid;
-  gap: clamp(1.1rem, 3.3vw, 2.35rem);
-  padding: clamp(1rem, 4vw, 3rem);
-  border: 1px solid #b0875e9c;
-  border-radius: 1.35rem;
-  background: #211811f5;
-  box-shadow: 0 1.5rem 5rem #160d097f;
-}
-
-.header {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  justify-content: space-between;
-  gap: 0.8rem 2rem;
-}
-
-.header h1 {
+  place-items: center;
+  margin: 0;
+  color: var(--text);
   font-family: var(--heading-font);
-  font-size: clamp(2.05rem, 5vw, 4.15rem);
+  font-size: calc(var(--art-width) * 0.03);
   font-weight: 900;
-  line-height: 1.06;
-  letter-spacing: 0.015em;
+  line-height: 1;
+  letter-spacing: 0.03em;
+  text-shadow:
+    0 0.12em 0 #5b2c12,
+    0 0.2em 0.3em #33190cb3;
   text-transform: uppercase;
 }
 
-.header p {
-  margin-block-start: 0.55rem;
-  color: var(--muted);
-  line-height: 1.45;
+.title:focus {
+  outline: none;
+}
+
+/* The roster is laid out on the large panel of the sign. */
+.board {
+  position: absolute;
+  inset-inline-start: 19%;
+  inset-block-start: 18.5%;
+  inline-size: 62%;
+  block-size: 48.5%;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: calc(var(--art-height) * 0.02);
+}
+
+.hint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em 1.2em;
+  color: var(--ink);
+  font-family: var(--heading-font);
+  font-size: max(0.72rem, calc(var(--art-width) * 0.0135));
+  font-weight: 900;
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 0 #f3b98266;
 }
 
 .count {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.45rem;
-  padding: 0.45rem 0.7rem;
-  border: 1px solid #755138;
-  border-radius: 0.4rem;
-  background: #39291d;
-  font-size: 0.88rem;
+  display: flex;
+  align-items: center;
 }
 
-.count strong {
-  color: var(--accent);
-  font-variant-numeric: tabular-nums;
+/* Four nail heads that light up as the team fills. */
+.slots {
+  display: flex;
+  gap: 0.45em;
+}
+
+.slot {
+  inline-size: 0.85em;
+  block-size: 0.85em;
+  border: 0.14em solid var(--ink);
+  border-radius: 50%;
+  background: #8a4f2a;
+  box-shadow: inset 0 0.1em 0.15em #3d1d0d99;
+  transition:
+    background-color 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.slot[data-filled='true'] {
+  background: var(--accent);
+  box-shadow:
+    inset 0 -0.1em 0.12em #8a4f2a,
+    0 0 0.45em #ffd27acc;
 }
 
 .roster {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: clamp(0.5rem, 1.5vw, 1.1rem);
+  align-items: end;
+  gap: calc(var(--art-width) * 0.008);
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
 .card {
-  position: relative;
   display: grid;
-  grid-template-rows: 1fr auto;
   justify-items: center;
-  gap: 0.75rem;
+  gap: calc(var(--art-height) * 0.008);
   inline-size: 100%;
-  block-size: 100%;
-  padding: clamp(0.6rem, 1.1vw, 1rem);
-  border: 1px solid #71533e;
-  border-radius: 0.75rem;
-  background: radial-gradient(ellipse at 50% 55%, #6a4630, #312319 77%);
+  padding: calc(var(--art-height) * 0.008) 0;
+  border: 0;
+  border-radius: 0.6rem;
+  background: none;
   color: var(--text);
 }
 
-.card[aria-disabled='false']:hover {
-  border-color: #d8a966;
-  background: radial-gradient(ellipse at 50% 55%, #82583a, #39291c 77%);
+.card:focus-visible {
+  outline: 2px dashed var(--ink);
+  outline-offset: -2px;
 }
 
-.card[aria-pressed='true'],
-.card[aria-pressed='true']:hover {
-  border-color: var(--accent);
-  box-shadow: inset 0 0 0 1px var(--accent);
+.figure {
+  position: relative;
+  display: block;
+  transition: translate 160ms ease;
+}
+
+.portrait {
+  display: block;
+  inline-size: auto;
+  block-size: calc(var(--art-height) * 0.28);
+  max-inline-size: 100%;
+  object-fit: contain;
+  filter: drop-shadow(0.25rem 0.35rem 0.2rem #3d1d0d73);
+  transition: filter 160ms ease;
+}
+
+.card[aria-disabled='false']:hover .figure {
+  translate: 0 -4%;
+}
+
+.card[aria-disabled='false']:hover .portrait {
+  filter: brightness(1.08) drop-shadow(0.35rem 0.6rem 0.3rem #3d1d0d66);
+}
+
+.card[aria-pressed='true'] .figure {
+  translate: 0 -4%;
+}
+
+.card[aria-pressed='true'] .portrait,
+.card[aria-pressed='true']:hover .portrait {
+  filter: drop-shadow(0 0 0.12rem #fff1c9) drop-shadow(0 0 0.45rem #ffc15e)
+    drop-shadow(0.35rem 0.6rem 0.3rem #3d1d0d66);
 }
 
 .card[aria-disabled='true'] {
@@ -111,114 +187,108 @@
 }
 
 .card[aria-disabled='true'] .portrait {
-  filter: saturate(0.55);
+  filter: grayscale(0.7) brightness(0.7)
+    drop-shadow(0.25rem 0.35rem 0.2rem #3d1d0d4d);
 }
 
-.portrait {
-  inline-size: 100%;
-  block-size: clamp(7.2rem, 15vw, 13rem);
-  object-fit: contain;
-  filter: drop-shadow(0 0.55rem 0.35rem #170d0a86);
-}
-
-.name {
-  padding-block-end: 0.1rem;
-  font-size: clamp(0.83rem, 1.45vw, 1.08rem);
-  font-weight: 700;
-}
-
-.indicator {
+/* A wooden token shows the order in which the friend joined. */
+.badge {
   position: absolute;
-  z-index: 1;
-  inset-block-start: 0.45rem;
-  inset-inline-end: 0.45rem;
+  inset-block-start: 0;
+  inset-inline-end: -8%;
   display: grid;
-  inline-size: 1.45rem;
-  block-size: 1.45rem;
+  inline-size: calc(var(--art-height) * 0.045);
+  block-size: calc(var(--art-height) * 0.045);
+  min-inline-size: 1.2rem;
+  min-block-size: 1.2rem;
   place-items: center;
-  border: 1px solid #b58760;
+  border: 2px solid #5b2c12;
   border-radius: 50%;
-  background: #342319;
-  color: #f2d0aa;
-  font-size: 0.85rem;
+  background: var(--accent);
+  box-shadow: 0 0.15rem 0.3rem #3d1d0d99;
+  color: var(--ink);
+  font-family: var(--heading-font);
+  font-size: max(0.75rem, calc(var(--art-height) * 0.026));
+  font-weight: 900;
   line-height: 1;
 }
 
-.card[aria-pressed='true'] .indicator {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--ink);
+.name {
+  padding: 0.15em 0.6em;
+  border-radius: 0.3em;
+  background: #3d1d0dd9;
+  box-shadow: 0 0.1em 0.2em #3d1d0d80;
+  font-family: var(--heading-font);
+  font-size: max(0.7rem, calc(var(--art-width) * 0.0115));
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  line-height: 1.15;
+  text-transform: uppercase;
 }
 
-.card[aria-disabled='true'] .indicator {
-  visibility: hidden;
+.card[aria-pressed='true'] .name {
+  color: var(--accent);
 }
 
-.actions {
-  display: flex;
-  justify-content: end;
-  padding-block-start: 1rem;
-  border-block-start: 1px solid #71533e;
+.card[aria-disabled='true'] .name {
+  opacity: 0.6;
 }
 
-@media (max-width: 55rem) {
-  .roster {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-
-  .portrait {
-    block-size: clamp(7.2rem, 22vw, 11rem);
-  }
+/* The start button rests on the floor, below the sign. */
+.start {
+  position: absolute;
+  inset-inline-start: 50%;
+  inset-block-start: 79%;
+  inline-size: calc(var(--art-width) * 0.17);
+  min-inline-size: 7rem;
+  block-size: auto;
+  min-block-size: 0;
+  padding: 0;
+  translate: -50% 0;
+  font-size: max(0.95rem, calc(var(--art-width) * 0.019));
 }
 
-@media (max-width: 34rem) {
-  .roster {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .actions {
-    justify-content: center;
-  }
+.back,
+.controls {
+  position: absolute;
+  inset-block-start: clamp(0.65rem, 2.8vw, 2.75rem);
 }
 
-@media (max-height: 32rem) and (min-width: 36rem) {
-  .screen {
-    padding: 0.7rem clamp(0.75rem, 3vw, 1.5rem);
+.back {
+  inset-inline-start: clamp(0.65rem, 2.8vw, 2.75rem);
+}
+
+.controls {
+  inset-inline-end: clamp(0.65rem, 2.8vw, 2.75rem);
+}
+
+.homeIcon::before {
+  content: '\f015';
+  font-family: 'Game Icons';
+  font-size: 1.15rem;
+  font-weight: 900;
+}
+
+.visuallyHidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (max-height: 32rem) {
+  .back,
+  .controls {
+    inset-block-start: clamp(0.55rem, 2.25vh, 1rem);
   }
 
-  .layout,
-  .panel {
-    gap: 0.65rem;
+  .back {
+    inset-inline-start: clamp(0.55rem, 2.25vh, 1rem);
   }
 
-  .panel {
-    padding: 0.75rem clamp(0.75rem, 2vw, 1.35rem);
-  }
-
-  .header h1 {
-    font-size: clamp(1.65rem, 4.65vw, 2.65rem);
-  }
-
-  .header p {
-    margin-block-start: 0.3rem;
-    font-size: 0.88rem;
-  }
-
-  .roster {
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: clamp(0.45rem, 1.25vw, 0.8rem);
-  }
-
-  .card {
-    gap: 0.3rem;
-    padding: 0.4rem;
-  }
-
-  .portrait {
-    block-size: clamp(4.1rem, 27svh, 8.5rem);
-  }
-
-  .actions {
-    padding-block-start: 0.5rem;
+  .controls {
+    inset-inline-end: clamp(0.55rem, 2.25vh, 1rem);
   }
 }
