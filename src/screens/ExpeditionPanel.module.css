@@ -1,0 +1,105 @@
+.trigger {
+  padding: 0.3em 0.8em;
+  border: 1px solid #9c6d48;
+  border-radius: 0.4rem;
+  background: #25160fef;
+  color: var(--text);
+  font-size: clamp(0.8125rem, 0.95vw, 0.95rem);
+  white-space: nowrap;
+}
+
+.trigger:hover {
+  background: #4b3321;
+}
+
+/* On an expedition day the plaque turns gold to catch the eye. */
+.trigger:has([data-ready='true']) {
+  border-color: #fff1c9;
+  background: var(--accent);
+  box-shadow: 0 0 0.7em #ffc15e;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.label {
+  display: block;
+}
+
+.copy {
+  color: var(--muted);
+  line-height: 1.5;
+}
+
+.form {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.group {
+  margin: 0;
+  padding: 0.45rem 0.6rem 0.6rem;
+  border: 1px solid #71533e;
+  border-radius: 0.6rem;
+}
+
+.group legend {
+  padding-inline: 0.3em;
+  color: var(--accent);
+  font-family: var(--heading-font);
+  font-size: 1.05rem;
+}
+
+.travelers,
+.searches {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.travelers {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.searches {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.option {
+  display: flex;
+  align-items: start;
+  gap: 0.45rem;
+  padding: 0.3rem 0.4rem;
+  border-radius: 0.4rem;
+  cursor: pointer;
+  line-height: 1.2;
+}
+
+.option:hover:not([data-disabled='true']),
+.option:has(input:checked) {
+  background: #3a281c;
+}
+
+.option input {
+  margin-block-start: 0.15em;
+  accent-color: var(--accent);
+}
+
+.option small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.option[data-disabled='true'] {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.summary {
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+.summary strong {
+  color: var(--accent);
+}

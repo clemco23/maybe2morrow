@@ -5,6 +5,7 @@ import MenuDialog from '../components/MenuDialog.jsx'
 import { createRolls, gameReducer } from '../game/survival.js'
 import ApartmentCharacter from './ApartmentCharacter.jsx'
 import ApartmentNala from './ApartmentNala.jsx'
+import ExpeditionPanel from './ExpeditionPanel.jsx'
 import styles from './ApartmentScreen.module.css'
 
 const provisions = [
@@ -85,6 +86,15 @@ export default function ApartmentScreen({
               </li>
             ))}
           </ul>
+          {game.outcome ? null : (
+            <ExpeditionPanel
+              key={game.day}
+              game={game}
+              onStart={(expedition) =>
+                dispatch({ type: 'start-expedition', ...expedition })
+              }
+            />
+          )}
         </div>
         <MenuControls
           className={styles.controls}

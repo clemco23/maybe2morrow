@@ -56,7 +56,10 @@ export const NALA_PORTRAIT = {
 }
 
 export function getCharacterPortrait(character) {
-  if (character.status === 'healthy') return character.portrait
+  // A missing friend keeps the usual portrait, greyed out by the screen.
+  if (character.status === 'healthy' || character.status === 'missing') {
+    return character.portrait
+  }
 
   const folder = character.status === 'sick' ? 'sick' : 'death'
   const filename = character.portrait.split('/').at(-1)
