@@ -1,0 +1,78 @@
+.screen {
+  --art-width: min(100vw, calc(100svh * 16 / 9));
+  --art-height: min(100svh, calc(100vw * 9 / 16));
+  position: relative;
+  display: grid;
+  min-block-size: 100svh;
+  place-items: center;
+  overflow: clip;
+  isolation: isolate;
+  background: #3a2112;
+}
+
+.ambient {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  filter: blur(1.5rem) brightness(0.75);
+  transform: scale(1.05);
+}
+
+.ambient img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.stage {
+  position: relative;
+  inline-size: var(--art-width);
+  block-size: var(--art-height);
+}
+
+.scenery {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+/* The buttons sit on the empty wood in the top right corner. */
+.actions {
+  position: absolute;
+  inset-block-start: 5%;
+  inset-inline-end: 3%;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.actions :global(.game-button) {
+  inline-size: calc(var(--art-width) * 0.15);
+  min-inline-size: 7rem;
+  min-block-size: 0;
+  font-size: max(1rem, calc(var(--art-width) * 0.017));
+  filter: drop-shadow(0 0.3rem 0.35rem #1a0d09cc);
+}
+
+.home {
+  box-shadow: 0 0.3rem 0.6rem #1a0d09cc;
+}
+
+.homeIcon::before {
+  content: '\f015';
+  font-family: 'Game Icons';
+  font-size: 1.15rem;
+  font-weight: 900;
+}
+
+.visuallyHidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

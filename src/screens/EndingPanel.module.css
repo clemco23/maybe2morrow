@@ -1,0 +1,211 @@
+.overlay {
+  position: absolute;
+  z-index: 5;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: clamp(0.5rem, 2vw, 2rem);
+  background: #130c09b8;
+  backdrop-filter: blur(3px);
+  animation: fade-in 500ms ease both;
+}
+
+.panel {
+  display: grid;
+  justify-items: center;
+  gap: clamp(0.4rem, 1.6svh, 1rem);
+  inline-size: min(46rem, 100%);
+  max-block-size: 100%;
+  overflow: auto;
+  padding: clamp(0.9rem, 3svh, 2rem) clamp(1rem, 3vw, 2.25rem);
+  border: 1px solid #b0875e9c;
+  border-radius: 1.15rem;
+  background: #211811f5;
+  box-shadow: 0 1.5rem 5rem #160d09a6;
+  text-align: center;
+}
+
+.kicker {
+  color: var(--muted);
+  font-size: 0.9rem;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* The ending title is painted on a plank, like the main buttons. */
+.title {
+  padding: 0.25em 1.1em 0.3em;
+  border-radius: 0.3rem;
+  background: url('/assets/set/button.webp') center / 100% 100% no-repeat;
+  color: var(--text);
+  font-family: var(--heading-font);
+  font-size: clamp(1.6rem, 5svh, 3rem);
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: 0.03em;
+  text-shadow: 0 2px 2px #33190c;
+  text-transform: uppercase;
+}
+
+.title:focus {
+  outline: none;
+}
+
+.text {
+  max-inline-size: 38rem;
+  color: var(--text);
+  font-size: clamp(0.875rem, 2.4svh, 1.05rem);
+  line-height: 1.5;
+}
+
+.team {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: clamp(0.4rem, 1.5vw, 1.1rem);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.team li {
+  display: grid;
+  justify-items: center;
+  gap: 0.1rem;
+  inline-size: clamp(3.6rem, 9vw, 5.5rem);
+  font-size: 0.8125rem;
+}
+
+.team img {
+  inline-size: auto;
+  block-size: clamp(3.6rem, 14svh, 7.5rem);
+  object-fit: contain;
+  filter: drop-shadow(0.2rem 0.3rem 0.2rem #0d070499);
+}
+
+.team li[data-nala] img {
+  block-size: clamp(2.6rem, 9svh, 5rem);
+  margin-block-start: auto;
+}
+
+.team strong {
+  font-family: var(--heading-font);
+  font-size: 1.05rem;
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.team span {
+  color: var(--accent);
+}
+
+.team li[data-fate='dead'] span,
+.team li[data-fate='missing'] span {
+  color: var(--muted);
+}
+
+.team li[data-fate='missing'] img {
+  filter: grayscale(1);
+  opacity: 0.35;
+}
+
+.team li[data-nala][data-fate='dead'] img {
+  filter: grayscale(1);
+  opacity: 0.5;
+}
+
+.score {
+  font-size: 1rem;
+}
+
+.score strong {
+  color: var(--accent);
+  font-size: 1.3em;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.actions :global(.game-button) {
+  min-inline-size: 9rem;
+  min-block-size: 3rem;
+  font-size: 1.35rem;
+}
+
+.close {
+  opacity: 0.85;
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overlay {
+    animation: none;
+  }
+}
+
+@media (max-height: 32rem) {
+  .panel {
+    gap: 0.3rem;
+    padding: 0.6rem 1rem;
+  }
+
+  .kicker {
+    font-size: 0.8125rem;
+  }
+
+  .title {
+    font-size: 1.4rem;
+  }
+
+  .text {
+    font-size: 0.875rem;
+    line-height: 1.35;
+  }
+
+  .team li {
+    font-size: 0.8125rem;
+    line-height: 1.1;
+  }
+
+  .team img {
+    block-size: 2.6rem;
+  }
+
+  .team li[data-nala] img {
+    block-size: 2rem;
+  }
+
+  .team strong {
+    font-size: 0.9rem;
+  }
+
+  .score {
+    font-size: 0.875rem;
+  }
+
+  /* Keep the buttons reachable even when the summary has to scroll. */
+  .actions {
+    position: sticky;
+    inset-block-end: -0.6rem;
+    justify-self: stretch;
+    padding-block: 0.4rem 0.6rem;
+    background: #211811;
+  }
+
+  .actions :global(.game-button) {
+    min-inline-size: 7rem;
+    min-block-size: 2.4rem;
+    font-size: 1.1rem;
+  }
+}
