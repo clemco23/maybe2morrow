@@ -40,6 +40,8 @@ Décisions prises en complément du PDF :
 - Les dames ont un délai de 4 jours pour tout le groupe : une partie au jour 5 permet la suivante au jour 9. Le câlin de Nala n’a pas ce délai, mais le groupe ne fait qu’une action de moral par jour.
 - Nala a une jauge de nourriture sur 5. Elle perd 1 point par souris capturée, car la chasse la fatigue. L’événement « perte de nourriture » peut aussi la viser, comme un ami présent. Une ration du stock lui rend 1 point et relance sa chasse. À 0, elle meurt, ne chasse plus et ne fait plus de câlins. Elle ne compte jamais parmi les survivants.
 - Une expédition refusée attend la prochaine occasion prévue (J4, J10, J16…).
+- Un ami peut partir en expédition avec au moins 1 point de nourriture et d’eau, au lieu des 3/5 du PDF, qui rendaient les départs trop rares. Tout ami vivant remplit donc cette condition. Il doit toujours être sain, non exposé et avoir au moins 1 point de moral.
+- Le départ coûte 1 eau du stock. Si le stock d’eau est vide, le voyageur part quand même, sans gourde, avec les mêmes chances : sinon, le groupe ne pourrait plus jamais retrouver d’eau. Il n’y a pas de coût en nourriture. `expeditionCost` calcule ce que le stock peut fournir.
 
 ## Portage React
 

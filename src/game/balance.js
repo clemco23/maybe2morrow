@@ -82,7 +82,9 @@ export const EXPEDITION = {
   interval: 6,
   duration: 3,
   cost: { water: 1 },
-  minNeed: 3,
+  // Validated change from the PDF (3/5): any friend with at least 1 point
+  // of food and water may leave, which every living friend has.
+  minNeed: 1,
   minMorale: 1,
   loot: {
     food: { min: 3, max: 5 },
