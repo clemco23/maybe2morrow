@@ -11,6 +11,12 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: 'Game Icons';
+  src: url('/webfonts/fa-solid-900.woff2') format('woff2');
+  font-display: block;
+}
+
 :root {
   font-family: Rubik, system-ui, sans-serif;
   color: #fff5e6;
@@ -25,6 +31,10 @@
 
 * {
   box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 body,
@@ -110,6 +120,29 @@ h1:focus {
 
 .secondary-button:hover {
   background: #4b3321;
+}
+
+.icon-button {
+  display: grid;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
+  place-items: center;
+  border: 1px solid #c48e5b;
+  border-radius: 0.5rem;
+  background: #462a18 url('/assets/set/button.webp') center / auto 100%
+    no-repeat;
+  color: var(--text);
+  font-family: var(--heading-font);
+  font-size: 1.4rem;
+  font-weight: 900;
+  line-height: 1;
+  text-shadow: 0 1px 2px #28140a;
+  box-shadow: 0 0.2rem 0.4rem #1a0d09a6;
+}
+
+.icon-button:hover {
+  filter: brightness(1.15);
 }
 
 .game-button {

@@ -1,10 +1,11 @@
 import { useEffect, useReducer, useRef } from 'react'
 import { getGameSoundCues } from '../audio/getGameSoundCues.js'
-import AudioSettings from '../components/AudioSettings.jsx'
-import GameRules from '../components/GameRules.jsx'
+import MenuControls from '../components/MenuControls.jsx'
 import MenuDialog from '../components/MenuDialog.jsx'
-import { gameReducer } from '../game/survival.js'
+import { createRolls, gameReducer } from '../game/survival.js'
 import ApartmentCharacter from './ApartmentCharacter.jsx'
+import ApartmentNala from './ApartmentNala.jsx'
+import ExpeditionPanel from './ExpeditionPanel.jsx'
 import styles from './ApartmentScreen.module.css'
 
 const provisions = [
@@ -42,18 +43,15 @@ export default function ApartmentScreen({
   }, [game, playGameSounds])
 
   function advanceDay() {
-    dispatch({
-      type: 'next-day',
-      rolls: {
-        event: Math.random(),
-        target: Math.random(),
-        loss: Math.random(),
-      },
-    })
+    dispatch({ type: 'next-day', rolls: createRolls() })
   }
 
   function spendProvision(characterId, resource) {
     dispatch({ type: 'use-provision', characterId, resource })
+  }
+
+  function comfort(characterId, type) {
+    dispatch({ type, characterId })
   }
 
   return (
@@ -64,7 +62,7 @@ export default function ApartmentScreen({
       <header className={styles.toolbar}>
         <MenuDialog
           title="Quitter la partie"
-          triggerClassName={styles.iconButton + ' ' + styles.quitControl}
+          triggerClassName={'icon-button ' + styles.quitControl}
           iconOnly
           icon={<span className={styles.exitIcon} aria-hidden="true" />}
           onConfirm={onQuit}
@@ -88,19 +86,21 @@ export default function ApartmentScreen({
               </li>
             ))}
           </ul>
+          {game.outcome ? null : (
+            <ExpeditionPanel
+              key={game.day}
+              game={game}
+              onStart={(expedition) =>
+                dispatch({ type: 'start-expedition', ...expedition })
+              }
+            />
+          )}
         </div>
-        <div
+        <MenuControls
           className={styles.controls}
-          role="group"
-          aria-label="Commandes de l’appartement"
-        >
-          <AudioSettings
-            {...audioSettings}
-            triggerClassName={styles.iconButton}
-            iconOnly
-          />
-          <GameRules triggerClassName={styles.iconButton} />
-        </div>
+          label="Commandes de l’appartement"
+          audioSettings={audioSettings}
+        />
       </header>
 
       <ul className={styles.team} aria-label="Ton équipe" role="list">
@@ -110,9 +110,17 @@ export default function ApartmentScreen({
             character={character}
             game={game}
             onUseProvision={spendProvision}
+            onComfort={comfort}
           />
         ))}
       </ul>
+
+      {game.nala ? (
+        <ApartmentNala
+          game={game}
+          onFeed={() => dispatch({ type: 'feed-nala' })}
+        />
+      ) : null}
 
       <div
         ref={journalRef}

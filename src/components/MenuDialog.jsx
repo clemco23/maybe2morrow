@@ -8,6 +8,8 @@ export default function MenuDialog({
   iconOnly = false,
   onConfirm,
   confirmLabel,
+  confirmDisabled = false,
+  triggerLabel = title,
   children,
 }) {
   const headingId = useId()
@@ -22,8 +24,8 @@ export default function MenuDialog({
         type="button"
         className={triggerClassName}
         aria-haspopup="dialog"
-        aria-label={iconOnly ? title : undefined}
-        title={iconOnly ? title : undefined}
+        aria-label={iconOnly ? triggerLabel : undefined}
+        title={iconOnly ? triggerLabel : undefined}
         onClick={() => {
           dialogRef.current.showModal()
           headingRef.current.focus()
@@ -59,6 +61,7 @@ export default function MenuDialog({
               <button
                 type="button"
                 className="game-button"
+                disabled={confirmDisabled}
                 onClick={() => {
                   dialogRef.current.close()
                   onConfirm()

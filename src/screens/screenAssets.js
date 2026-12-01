@@ -1,4 +1,8 @@
-import { CHARACTERS, getCharacterPortrait } from '../game/characters.js'
+import {
+  CHARACTERS,
+  getCharacterPortrait,
+  NALA_PORTRAIT,
+} from '../game/characters.js'
 
 const setPath = import.meta.env.BASE_URL + 'assets/set/'
 const backgrounds = {
@@ -27,8 +31,10 @@ export async function loadScreenAssets(name, game) {
   if (backdrop) sources.push(backdrop)
   if (name === 'selection') {
     portraits.push(...CHARACTERS.map(({ portrait }) => portrait))
+    sources.push(NALA_PORTRAIT.src)
   }
   if (name === 'apartment') {
+    if (game.nala) sources.push(NALA_PORTRAIT.src)
     for (const character of game.characters) {
       portraits.push(
         character.portrait,
@@ -44,8 +50,11 @@ export async function loadScreenAssets(name, game) {
   ]
   if (name === 'intro') {
     fontLoads.push(
-      document.fonts.load('1em "Intro Icons"', '\uf04b\uf028\uf6a9\uf051'),
+      document.fonts.load('1em "Game Icons"', '\uf04b\uf028\uf6a9\uf051'),
     )
+  }
+  if (name === 'selection') {
+    fontLoads.push(document.fonts.load('1em "Game Icons"', '\uf015'))
   }
   const [images] = await Promise.all([
     Promise.all([

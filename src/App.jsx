@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { useGameAudio } from './audio/useGameAudio.js'
-import AudioSettings from './components/AudioSettings.jsx'
 import { createGame } from './game/survival.js'
 import IntroScreen from './screens/IntroScreen.jsx'
 import LoadingScreen from './screens/LoadingScreen.jsx'
@@ -97,8 +96,8 @@ export default function App() {
     setDestination({ name, game })
   }
 
-  function enterApartment(selectedTeam) {
-    goTo('apartment', createGame(selectedTeam, Math.random()))
+  function enterApartment(selectedTeam, options) {
+    goTo('apartment', createGame(selectedTeam, options))
   }
 
   function quitApartment() {
@@ -132,15 +131,13 @@ export default function App() {
         )
       case 'selection':
         return (
-          <>
-            <AudioSettings {...audioSettings} />
-            <Screen
-              backdrop={assets.backdrop}
-              onBack={() => goTo('home')}
-              onStart={enterApartment}
-              onSelectionLimit={playMenuError}
-            />
-          </>
+          <Screen
+            backdrop={assets.backdrop}
+            audioSettings={audioSettings}
+            onBack={() => goTo('home')}
+            onStart={enterApartment}
+            onSelectionLimit={playMenuError}
+          />
         )
       case 'apartment':
         return (
