@@ -1,3 +1,4 @@
+import DisplaySettings from './DisplaySettings.jsx'
 import MenuDialog from './MenuDialog.jsx'
 import styles from './AudioSettings.module.css'
 
@@ -18,7 +19,7 @@ export default function AudioSettings({
         </span>
       }
     >
-      <fieldset className={styles.sound}>
+      <fieldset className={styles.group}>
         <legend>Son</legend>
 
         <label className={styles.mute}>
@@ -46,6 +47,8 @@ export default function AudioSettings({
           onChange={(effectsVolume) => onChange({ effectsVolume })}
         />
       </fieldset>
+
+      <DisplaySettings />
     </MenuDialog>
   )
 }

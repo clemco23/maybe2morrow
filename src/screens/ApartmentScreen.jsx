@@ -111,7 +111,8 @@ export default function ApartmentScreen({
             >
               {provisions.map(({ resource, label, icon }) => (
                 <li key={resource}>
-                  <span aria-hidden="true">{icon}</span> {label}{' '}
+                  <span aria-hidden="true">{icon}</span>{' '}
+                  <span className={styles.stockLabel}>{label}</span>{' '}
                   <strong>{game.stock[resource]}</strong>
                   <ChangePops
                     key={version}
