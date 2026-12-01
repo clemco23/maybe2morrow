@@ -56,6 +56,10 @@ export async function loadScreenAssets(name, game) {
       document.fonts.load('1em "Game Icons"', '\uf04b\uf028\uf6a9\uf051'),
     )
   }
+  if (name === 'home') {
+    // Share pictogram of the tip for iPhone players.
+    fontLoads.push(document.fonts.load('1em "Game Icons"', '\ue09a'))
+  }
   if (name === 'selection' || name === 'credits') {
     fontLoads.push(document.fonts.load('1em "Game Icons"', '\uf015'))
   }

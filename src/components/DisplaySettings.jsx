@@ -1,13 +1,6 @@
 import { useEffect, useState } from 'react'
 import styles from './AudioSettings.module.css'
-
-// The game opened from the home screen already fills the whole screen.
-function isInstalled() {
-  return (
-    window.matchMedia('(display-mode: fullscreen), (display-mode: standalone)')
-      .matches || window.navigator.standalone === true
-  )
-}
+import { canGoFullscreen, isInstalled } from './displayMode.js'
 
 async function setFullscreen(enabled) {
   try {
@@ -40,7 +33,7 @@ export default function DisplaySettings() {
   return (
     <fieldset className={styles.group}>
       <legend>Affichage</legend>
-      {document.fullscreenEnabled ? (
+      {canGoFullscreen() ? (
         <label className={styles.mute}>
           Plein écran
           <input
