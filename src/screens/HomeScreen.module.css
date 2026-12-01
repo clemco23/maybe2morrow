@@ -89,3 +89,10 @@
     inset-inline-end: clamp(0.55rem, 2.25vh, 1rem);
   }
 }
+
+.installTip {
+  position: absolute;
+  inset-block-end: clamp(0.55rem, 2.25vh, 1.5rem);
+  inset-inline-start: 50%;
+  translate: -50% 0;
+}

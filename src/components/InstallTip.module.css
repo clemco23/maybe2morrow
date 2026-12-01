@@ -1,0 +1,63 @@
+.tip {
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  inline-size: max-content;
+  max-inline-size: min(calc(100vw - 2rem), 34rem);
+  padding: 0.35rem 0.35rem 0.35rem 0.7rem;
+  border: 1px solid #a0704a;
+  border-radius: 0.5rem;
+  background: #25160ff2;
+  box-shadow: 0 0.25rem 0.6rem #1a0d09a6;
+  /* Rubik closes its c below 13px, keep small text above that size. */
+  font-size: clamp(0.8125rem, 1.1vw, 1rem);
+  line-height: 1.35;
+  animation: arrive 0.5s 0.8s ease-out both;
+}
+
+.tip strong {
+  color: var(--accent);
+  font-weight: 400;
+}
+
+.phone {
+  font-size: 1.3em;
+}
+
+.share {
+  color: var(--accent);
+  font-family: 'Game Icons';
+  font-size: 0.9em;
+}
+
+.close {
+  display: grid;
+  flex: none;
+  inline-size: 2.25rem;
+  block-size: 2.25rem;
+  place-items: center;
+  padding: 0;
+  border: 1px solid #71533e;
+  border-radius: 0.4rem;
+  background: transparent;
+  color: var(--muted);
+}
+
+.close:hover {
+  background: #4b3321;
+  color: var(--text);
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: -50% 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tip {
+    animation: none;
+  }
+}

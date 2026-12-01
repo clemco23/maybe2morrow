@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import InstallTip from '../components/InstallTip.jsx'
 import MenuControls from '../components/MenuControls.jsx'
 import styles from './HomeScreen.module.css'
 
@@ -30,6 +31,7 @@ export default function HomeScreen({ backdrop, onPlay, audioSettings }) {
         label="Commandes de l’accueil"
         audioSettings={audioSettings}
       />
+      <InstallTip className={styles.installTip} />
     </main>
   )
 }
