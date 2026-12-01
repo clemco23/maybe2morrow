@@ -1,7 +1,7 @@
 .screen {
   position: relative;
   display: grid;
-  min-block-size: 100svh;
+  min-block-size: 100dvh;
   place-items: center;
   overflow: hidden;
   background: #100c09;

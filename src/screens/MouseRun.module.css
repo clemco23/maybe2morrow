@@ -4,9 +4,7 @@
   position: absolute;
   z-index: 1;
   inset-inline-start: 50%;
-  inset-block-end: calc(
-    (100% - var(--room-height)) / 2 + var(--room-height) * 0.025
-  );
+  inset-block-end: calc(var(--room-bottom) + var(--room-height) * 0.025);
   inline-size: var(--mouse-size);
   pointer-events: none;
 }

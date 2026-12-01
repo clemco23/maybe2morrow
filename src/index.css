@@ -37,6 +37,15 @@
   display: none !important;
 }
 
+/* The game fills the visible viewport. Mobile browsers then have no page
+   to scroll, so their toolbars cannot push a screen half out of view. */
+#root {
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  overscroll-behavior: none;
+}
+
 body,
 h1,
 p {
@@ -67,7 +76,7 @@ h1:focus {
 
 .rotation-screen {
   display: grid;
-  min-block-size: 100svh;
+  min-block-size: 100dvh;
   place-items: center;
   padding: 1.4rem;
   background: radial-gradient(ellipse at center, #482c1a, #20150f 76%);

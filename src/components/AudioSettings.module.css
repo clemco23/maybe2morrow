@@ -4,7 +4,7 @@
   line-height: 1;
 }
 
-.sound {
+.group {
   display: grid;
   min-inline-size: 0;
   gap: 0.9rem;
@@ -14,10 +14,20 @@
   border-radius: 0.65rem;
 }
 
-.sound legend {
+.group legend {
   padding-inline: 0.35rem;
   color: var(--muted);
   font-size: 0.9rem;
+}
+
+/* The sound and display groups stack inside the settings dialog. */
+.group + .group {
+  margin-block-start: 0.8rem;
+}
+
+.tip {
+  color: var(--muted);
+  line-height: 1.5;
 }
 
 .mute,
@@ -50,7 +60,7 @@
   font-variant-numeric: tabular-nums;
 }
 
-.sound input {
+.group input {
   margin: 0;
   accent-color: var(--accent);
 }
@@ -67,7 +77,12 @@
   cursor: pointer;
 }
 
-.sound input:focus-visible {
+.group input:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 4px;
+}
+
+.group > .mute:last-child {
+  padding-block-end: 0;
+  border-block-end: 0;
 }
