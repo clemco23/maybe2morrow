@@ -1,4 +1,6 @@
+import { ANECDOTES } from './anecdotes.js'
 import {
+  CHECKERS_COOLDOWN,
   DEFAULT_DIFFICULTY,
   DIFFICULTIES,
   END_DAY,
@@ -10,6 +12,7 @@ import {
 
 export const MAX_NEED = START.need
 export const MAX_MORALE = START.morale
+export const NALA_MAX_FOOD = NALA.food
 
 // Enough random numbers for the longest day: event, target and loss, or
 // mouse catch, exposure and target. The surplus is ignored.
@@ -86,8 +89,10 @@ export function createGame(
     nala: adoptNala ? { alive: true, food: NALA.food, captures: 0 } : null,
     // Lot 3: { characterId, seek, returnDay, outcome } while a friend is out.
     expedition: null,
-    // Lot 2: last day of a checkers game and of any morale action.
+    // Last day of a checkers game and of any morale action.
     lastCheckersDay: null,
+    // Indexes of the anecdotes already told since the last full cycle.
+    usedAnecdotes: [],
     moraleActionDay: null,
     log,
   }
@@ -172,7 +177,8 @@ function advanceHealth(game, log) {
 function resolveEvent(game, dice, log) {
   const settings = DIFFICULTIES[game.difficulty]
   const event = dice.draw(settings.events)
-  return dailyEvents[event](game, dice, log, settings)
+  const state = dailyEvents[event](game, dice, log, settings)
+  return { state, event }
 }
 
 function noIncident(game, log) {
@@ -271,16 +277,23 @@ const dailyEvents = {
     const nala = game.nala
     const hunting = nala?.alive && nala.captures < NALA.capturesBeforeRest
     if (hunting && dice.chance(settings.nalaCatch)) {
+      // Each capture tires Nala and costs her food points.
       const captures = nala.captures + 1
+      const food = Math.max(0, nala.food - NALA.captureCost)
       log.push(
-        'Une souris surgit. Nala l’attrape avant qu’elle n’atteigne les réserves.',
+        'Une souris surgit. Nala l’attrape avant qu’elle n’atteigne les réserves, mais perd 1 point de nourriture.',
       )
-      if (captures === NALA.capturesBeforeRest) {
+      if (food === 0) {
+        log.push('Épuisée, Nala n’a pas survécu à cette chasse.')
+      } else if (captures === NALA.capturesBeforeRest) {
         log.push(
           'Nala se repose. Une portion de nourriture relancera sa chasse.',
         )
       }
-      return { ...game, nala: { ...nala, captures } }
+      return {
+        ...game,
+        nala: { ...nala, captures, food, alive: food > 0 },
+      }
     }
 
     let next = game
@@ -307,15 +320,22 @@ const dailyEvents = {
     }
   },
 
-  // Lot 4 replaces this sentence with the eighteen shuffled scenes.
+  // Scenes are drawn without repeats until all eighteen have been told.
   anecdote(game, dice, log) {
     const targets = game.characters.filter((character) =>
       isPresent(game, character),
     )
     if (!targets.length) return noIncident(game, log)
 
-    log.push(dice.pick(targets).name + ' passe une journée tranquille.')
-    return game
+    const target = dice.pick(targets)
+    const used =
+      game.usedAnecdotes.length >= ANECDOTES.length ? [] : game.usedAnecdotes
+    const remaining = ANECDOTES.map((_, index) => index).filter(
+      (index) => !used.includes(index),
+    )
+    const scene = dice.pick(remaining)
+    log.push(ANECDOTES[scene](target.name))
+    return { ...game, usedAnecdotes: [...used, scene] }
   },
 
   calm(game, dice, log) {
@@ -355,15 +375,129 @@ function nextDay(game, rolls) {
 
   state = resolveReturns(state, dice, log)
   state = advanceHealth(state, log)
-  state = resolveEvent(state, dice, log)
-  return closeDay(state, log)
+
+  const eventStart = log.length
+  const { state: afterEvent, event } = resolveEvent(state, dice, log)
+  const closed = closeDay(afterEvent, log)
+
+  // On a day with a death or the end of the game, the summary comes first
+  // and the anecdote is kept for a later day.
+  const someoneDied =
+    closed.characters.filter(isAlive).length <
+    game.characters.filter(isAlive).length
+  if (event === 'anecdote' && (someoneDied || closed.outcome)) {
+    // closeDay puts the end message first, which shifts the event lines.
+    const start = eventStart + (closed.outcome ? 1 : 0)
+    return {
+      ...closed,
+      log: closed.log.filter((_, index) => index < start),
+      usedAnecdotes: game.usedAnecdotes,
+    }
+  }
+
+  return closed
+}
+
+// Morale: one action per day for the whole group, checkers or a cuddle.
+export function nextCheckersDay(game) {
+  return game.lastCheckersDay === null
+    ? game.day
+    : Math.max(game.day, game.lastCheckersDay + CHECKERS_COOLDOWN)
+}
+
+function canComfort(game, character) {
+  return (
+    Boolean(character) &&
+    !game.outcome &&
+    isPresent(game, character) &&
+    character.morale < MAX_MORALE &&
+    game.moraleActionDay !== game.day
+  )
+}
+
+export function canPlayCheckers(game, character) {
+  return canComfort(game, character) && nextCheckersDay(game) === game.day
+}
+
+export function canCuddleNala(game, character) {
+  return canComfort(game, character) && Boolean(game.nala?.alive)
+}
+
+function comfort(game, characterId, kind) {
+  const character = game.characters.find(({ id }) => id === characterId)
+  const allowed =
+    kind === 'checkers'
+      ? canPlayCheckers(game, character)
+      : canCuddleNala(game, character)
+  if (!allowed) return game
+
+  const message =
+    kind === 'checkers'
+      ? character.name + ' gagne une partie de dames et reprend le moral.'
+      : character.name + ' fait un câlin à Nala et reprend le moral.'
+
+  return {
+    ...game,
+    characters: updateCharacter(game.characters, {
+      ...character,
+      morale: character.morale + 1,
+    }),
+    moraleActionDay: game.day,
+    lastCheckersDay: kind === 'checkers' ? game.day : game.lastCheckersDay,
+    log: [...game.log, message],
+  }
+}
+
+export function nalaIsResting(game) {
+  return (
+    Boolean(game.nala?.alive) && game.nala.captures >= NALA.capturesBeforeRest
+  )
+}
+
+// One portion fills Nala's gauge by 1 and starts her hunting again.
+export function canFeedNala(game) {
+  return (
+    Boolean(game.nala?.alive) &&
+    !game.outcome &&
+    game.stock.food > 0 &&
+    (game.nala.food < NALA.food || nalaIsResting(game))
+  )
+}
+
+function feedNala(game) {
+  if (!canFeedNala(game)) return game
+
+  const resting = nalaIsResting(game)
+  return {
+    ...game,
+    stock: { ...game.stock, food: game.stock.food - 1 },
+    nala: {
+      ...game.nala,
+      food: Math.min(NALA.food, game.nala.food + 1),
+      captures: 0,
+    },
+    log: [
+      ...game.log,
+      resting
+        ? 'Nala mange une portion et repart à la chasse.'
+        : 'Nala mange une portion.',
+    ],
+  }
 }
 
 export function gameReducer(game, action) {
-  if (action.type === 'use-provision') {
-    return spendProvision(game, action.characterId, action.resource)
+  switch (action.type) {
+    case 'use-provision':
+      return spendProvision(game, action.characterId, action.resource)
+    case 'play-checkers':
+      return comfort(game, action.characterId, 'checkers')
+    case 'cuddle-nala':
+      return comfort(game, action.characterId, 'cuddle')
+    case 'feed-nala':
+      return feedNala(game)
+    case 'next-day':
+      return nextDay(game, action.rolls)
+    default:
+      return game
   }
-  if (action.type === 'next-day') return nextDay(game, action.rolls)
-
-  return game
 }

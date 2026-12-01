@@ -1,6 +1,13 @@
 import MenuDialog from '../components/MenuDialog.jsx'
 import { getCharacterPortrait } from '../game/characters.js'
-import { canUseProvision, MAX_NEED } from '../game/survival.js'
+import {
+  canCuddleNala,
+  canPlayCheckers,
+  canUseProvision,
+  MAX_MORALE,
+  MAX_NEED,
+  nextCheckersDay,
+} from '../game/survival.js'
 import styles from './ApartmentScreen.module.css'
 
 const actions = [
@@ -14,30 +21,60 @@ const statusLabels = {
   dead: 'Décès',
 }
 
+function describeStatus(character) {
+  if (character.status === 'sick') return 'Maladie · jour ' + character.sickDays
+  if (character.exposed) return 'Exposé à une souris · tombera malade demain'
+  return statusLabels[character.status]
+}
+
+function describeMorale(game) {
+  if (game.outcome) return null
+  if (game.moraleActionDay === game.day) {
+    return 'Le groupe a déjà partagé une activité aujourd’hui.'
+  }
+  const checkersDay = nextCheckersDay(game)
+  if (checkersDay > game.day) {
+    return 'Prochaine partie de dames au jour ' + checkersDay + '.'
+  }
+  return null
+}
+
 export default function ApartmentCharacter({
   character,
   game,
   onUseProvision,
+  onComfort,
 }) {
   const portrait = getCharacterPortrait(character)
-  const status =
-    character.status === 'sick'
-      ? 'Maladie · jour ' + character.sickDays
-      : statusLabels[character.status]
+  const moraleHint = describeMorale(game)
 
   return (
     <li className={styles.character}>
-      <div className={styles.gauges}>
-        <NeedGauge
+      <div className={styles.gauges} hidden={character.status === 'dead'}>
+        <Gauge
           icon="🥫"
           label={'Nourriture de ' + character.name}
           value={character.food}
+          max={MAX_NEED}
+          low={2}
         />
-        <NeedGauge
+        <Gauge
           icon="💧"
           label={'Eau de ' + character.name}
           value={character.water}
+          max={MAX_NEED}
+          low={2}
         />
+        <Gauge
+          icon="🙂"
+          label={'Moral de ' + character.name}
+          value={character.morale}
+          max={MAX_MORALE}
+          low={1}
+        />
+        {character.exposed ? (
+          <span className={styles.exposed}>⚠ Exposé</span>
+        ) : null}
       </div>
 
       <MenuDialog
@@ -61,10 +98,10 @@ export default function ApartmentCharacter({
         }
       >
         <div className={styles.characterDetails}>
-          <p>{status}</p>
+          <p>{describeStatus(character)}</p>
           <p>
             Nourriture {character.food} / {MAX_NEED} · Eau {character.water} /{' '}
-            {MAX_NEED}
+            {MAX_NEED} · Moral {character.morale} / {MAX_MORALE}
           </p>
           <div className={styles.characterActions}>
             {actions.map(({ resource, label }) => (
@@ -80,6 +117,31 @@ export default function ApartmentCharacter({
               </button>
             ))}
           </div>
+          <div className={styles.characterActions}>
+            <button
+              type="button"
+              data-game-action=""
+              className="secondary-button"
+              disabled={!canPlayCheckers(game, character)}
+              onClick={() => onComfort(character.id, 'play-checkers')}
+            >
+              Partie de dames
+            </button>
+            {game.nala ? (
+              <button
+                type="button"
+                data-game-action=""
+                className="secondary-button"
+                disabled={!canCuddleNala(game, character)}
+                onClick={() => onComfort(character.id, 'cuddle-nala')}
+              >
+                Câlin de Nala
+              </button>
+            ) : null}
+          </div>
+          {moraleHint ? (
+            <p className={styles.actionHint}>{moraleHint}</p>
+          ) : null}
         </div>
       </MenuDialog>
       <span className={styles.characterName}>{character.name}</span>
@@ -87,7 +149,7 @@ export default function ApartmentCharacter({
   )
 }
 
-function NeedGauge({ icon, label, value }) {
+export function Gauge({ icon, label, value, max, low }) {
   return (
     <span className={styles.needGauge}>
       <span aria-hidden="true">{icon}</span>
@@ -95,9 +157,9 @@ function NeedGauge({ icon, label, value }) {
         className={styles.meter}
         aria-label={label}
         min={0}
-        max={MAX_NEED}
-        low={2}
-        optimum={MAX_NEED}
+        max={max}
+        low={low}
+        optimum={max}
         value={value}
       />
     </span>

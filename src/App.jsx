@@ -96,8 +96,8 @@ export default function App() {
     setDestination({ name, game })
   }
 
-  function enterApartment(selectedTeam) {
-    goTo('apartment', createGame(selectedTeam))
+  function enterApartment(selectedTeam, options) {
+    goTo('apartment', createGame(selectedTeam, options))
   }
 
   function quitApartment() {

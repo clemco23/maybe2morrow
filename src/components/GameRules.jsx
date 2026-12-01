@@ -28,15 +28,33 @@ export default function GameRules({ triggerClassName }) {
         <div>
           <dt>Passer au jour suivant</dt>
           <dd>
-            Chaque jour peut apporter un incident. Vérifie le journal, puis
-            utilise les provisions pour prendre soin de ton équipe.
+            Chaque jour apporte au plus un incident : soif, faim, maladie,
+            souris ou ennui. La difficulté choisie au départ règle leur
+            fréquence. Vérifie le journal, puis prends soin de ton équipe.
           </dd>
         </div>
         <div>
           <dt>Surveiller les jauges</dt>
           <dd>
-            Une jauge à zéro est fatale. Soigne un personnage malade avant son
-            troisième jour de maladie.
+            Une jauge de nourriture ou d’eau à zéro est fatale. Une maladie
+            devient mortelle à son troisième jour : un soin la guérit avant.
+          </dd>
+        </div>
+        <div>
+          <dt>Garder le moral</dt>
+          <dd>
+            L’ennui fait baisser le moral. Chaque jour, le groupe peut partager
+            une seule activité : une partie de dames, possible tous les quatre
+            jours, ou un câlin de Nala.
+          </dd>
+        </div>
+        <div>
+          <dt>Nala et les souris</dt>
+          <dd>
+            Une souris vole de la nourriture et peut exposer un ami, qui tombe
+            malade le lendemain. Nala chasse les souris. Après deux captures,
+            elle se repose : une portion relance sa chasse. Chaque capture lui
+            coûte 1 point de nourriture.
           </dd>
         </div>
       </dl>
