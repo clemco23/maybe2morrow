@@ -4,6 +4,7 @@ import MenuControls from '../components/MenuControls.jsx'
 import MenuDialog from '../components/MenuDialog.jsx'
 import { createRolls, gameReducer } from '../game/survival.js'
 import ApartmentCharacter from './ApartmentCharacter.jsx'
+import ApartmentNala from './ApartmentNala.jsx'
 import styles from './ApartmentScreen.module.css'
 
 const provisions = [
@@ -46,6 +47,10 @@ export default function ApartmentScreen({
 
   function spendProvision(characterId, resource) {
     dispatch({ type: 'use-provision', characterId, resource })
+  }
+
+  function comfort(characterId, type) {
+    dispatch({ type, characterId })
   }
 
   return (
@@ -95,9 +100,17 @@ export default function ApartmentScreen({
             character={character}
             game={game}
             onUseProvision={spendProvision}
+            onComfort={comfort}
           />
         ))}
       </ul>
+
+      {game.nala ? (
+        <ApartmentNala
+          game={game}
+          onFeed={() => dispatch({ type: 'feed-nala' })}
+        />
+      ) : null}
 
       <div
         ref={journalRef}

@@ -73,8 +73,8 @@
   inline-size: 62%;
   block-size: 48.5%;
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
-  gap: calc(var(--art-height) * 0.02);
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: calc(var(--art-height) * 0.014);
 }
 
 .hint {
@@ -157,7 +157,7 @@
 .portrait {
   display: block;
   inline-size: auto;
-  block-size: calc(var(--art-height) * 0.28);
+  block-size: calc(var(--art-height) * 0.22);
   max-inline-size: 100%;
   object-fit: contain;
   filter: drop-shadow(0.25rem 0.35rem 0.2rem #3d1d0d73);
@@ -234,6 +234,104 @@
   opacity: 0.6;
 }
 
+/* Difficulty and Nala, painted plaques along the bottom of the sign. */
+.options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em 1.6em;
+  font-size: max(0.68rem, calc(var(--art-width) * 0.0115));
+}
+
+.difficulty {
+  display: flex;
+  align-items: center;
+  gap: 0.4em;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.difficulty legend {
+  float: left;
+  margin-inline-end: 0.3em;
+  color: var(--ink);
+  font-family: var(--heading-font);
+  font-weight: 900;
+  text-shadow: 0 1px 0 #f3b98266;
+}
+
+.choice,
+.nalaChoice {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  padding: 0.3em 0.75em;
+  border: 2px solid #5b2c12;
+  border-radius: 0.35em;
+  background: #3d1d0dd9;
+  box-shadow: 0 0.1em 0.2em #3d1d0d80;
+  color: var(--text);
+  cursor: pointer;
+  font-family: var(--heading-font);
+  font-weight: 900;
+  letter-spacing: 0.03em;
+  line-height: 1.1;
+  text-transform: uppercase;
+}
+
+.choice:hover,
+.nalaChoice:hover {
+  filter: brightness(1.2);
+}
+
+.choice input,
+.nalaChoice input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.choice:has(input:checked),
+.nalaChoice:has(input:checked) {
+  border-color: #fff1c9;
+  background: var(--accent);
+  box-shadow: 0 0 0.6em #ffc15e;
+  color: var(--ink);
+}
+
+.choice:has(input:focus-visible),
+.nalaChoice:has(input:focus-visible) {
+  outline: 2px dashed var(--ink);
+  outline-offset: 3px;
+}
+
+.nalaChoice {
+  padding-block: 0.15em;
+  padding-inline-start: 0.35em;
+}
+
+.nalaChoice img {
+  inline-size: auto;
+  block-size: 2.4em;
+  margin-block: -0.6em -0.15em;
+  filter: drop-shadow(0 0.1em 0.1em #3d1d0d99);
+}
+
+.nalaChoice span {
+  display: grid;
+}
+
+.nalaChoice small {
+  font-family: Rubik, sans-serif;
+  font-size: 0.72em;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
 /* The start button rests on the floor, below the sign. */
 .start {
   position: absolute;
@@ -279,6 +377,34 @@
 }
 
 @media (max-height: 32rem) {
+  .board {
+    gap: calc(var(--art-height) * 0.01);
+  }
+
+  .portrait {
+    block-size: calc(var(--art-height) * 0.2);
+  }
+
+  .options {
+    flex-wrap: nowrap;
+    gap: 0.6em;
+    font-size: 0.6rem;
+  }
+
+  .difficulty {
+    gap: 0.3em;
+  }
+
+  .choice,
+  .nalaChoice {
+    padding: 0.25em 0.5em;
+    border-width: 1px;
+  }
+
+  .nalaChoice img {
+    block-size: 2em;
+  }
+
   .back,
   .controls {
     inset-block-start: clamp(0.55rem, 2.25vh, 1rem);

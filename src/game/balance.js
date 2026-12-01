@@ -70,6 +70,8 @@ export const NALA = {
   adoptionCost: 2,
   food: 5,
   capturesBeforeRest: 2,
+  // Hunting is tiring: each captured mouse costs Nala this many food points.
+  captureCost: 1,
 }
 
 // One morale action per day for the group, checkers every four days.

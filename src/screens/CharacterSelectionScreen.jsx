@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import MenuControls from '../components/MenuControls.jsx'
-import { CHARACTERS, TEAM_SIZE } from '../game/characters.js'
+import { DEFAULT_DIFFICULTY, DIFFICULTIES, NALA } from '../game/balance.js'
+import { CHARACTERS, NALA_PORTRAIT, TEAM_SIZE } from '../game/characters.js'
 import styles from './CharacterSelectionScreen.module.css'
 
 export default function CharacterSelectionScreen({
@@ -11,6 +12,8 @@ export default function CharacterSelectionScreen({
   onSelectionLimit,
 }) {
   const [selectedIds, setSelectedIds] = useState([])
+  const [difficulty, setDifficulty] = useState(DEFAULT_DIFFICULTY)
+  const [adoptNala, setAdoptNala] = useState(false)
   const titleRef = useRef(null)
   const teamIsFull = selectedIds.length === TEAM_SIZE
 
@@ -34,7 +37,7 @@ export default function CharacterSelectionScreen({
     const team = selectedIds.map((id) =>
       CHARACTERS.find((character) => character.id === id),
     )
-    onStart(team)
+    onStart(team, { difficulty, adoptNala })
   }
 
   return (
@@ -102,6 +105,42 @@ export default function CharacterSelectionScreen({
               )
             })}
           </ul>
+
+          <div className={styles.options}>
+            <fieldset className={styles.difficulty}>
+              <legend>Difficulté</legend>
+              {Object.entries(DIFFICULTIES).map(([id, { label }]) => (
+                <label key={id} className={styles.choice}>
+                  <input
+                    type="radio"
+                    name="difficulty"
+                    value={id}
+                    checked={difficulty === id}
+                    onChange={() => setDifficulty(id)}
+                  />
+                  <span>{label}</span>
+                </label>
+              ))}
+            </fieldset>
+
+            <label className={styles.nalaChoice}>
+              <input
+                type="checkbox"
+                checked={adoptNala}
+                onChange={(event) => setAdoptNala(event.target.checked)}
+              />
+              <img
+                src={NALA_PORTRAIT.src}
+                alt=""
+                width={NALA_PORTRAIT.width}
+                height={NALA_PORTRAIT.height}
+              />
+              <span>
+                Adopter Nala
+                <small>−{NALA.adoptionCost} nourritures</small>
+              </span>
+            </label>
+          </div>
         </section>
 
         <button

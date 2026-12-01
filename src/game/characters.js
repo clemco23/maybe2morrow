@@ -48,6 +48,13 @@ export const CHARACTERS = [
   },
 ]
 
+// Nala, cut out from the cat on the home screen billboard.
+export const NALA_PORTRAIT = {
+  src: portraitDirectory + 'nala.webp',
+  width: 273,
+  height: 320,
+}
+
 export function getCharacterPortrait(character) {
   if (character.status === 'healthy') return character.portrait
 

@@ -356,6 +356,75 @@
   opacity: 0.5;
 }
 
+.actionHint {
+  color: var(--muted);
+  font-size: 0.88em;
+}
+
+.exposed {
+  color: var(--accent);
+  font-size: clamp(0.58rem, 0.95vw, 0.85rem);
+  font-weight: 700;
+  line-height: 1.1;
+  text-align: center;
+}
+
+/* Nala sits on the floor to the right of the team. */
+.nala {
+  position: absolute;
+  inset-inline-start: calc(50% + var(--room-width) * 0.262);
+  inset-block-end: calc(
+    (100% - var(--room-height)) / 2 + var(--room-height) * 0.04
+  );
+  display: grid;
+  justify-items: center;
+  gap: 0.35rem;
+  inline-size: clamp(3.2rem, calc(var(--room-width) * 0.075), 8.5rem);
+}
+
+.nala .gauges {
+  inline-size: 100%;
+}
+
+.nalaAvatar {
+  position: relative;
+  display: block;
+  inline-size: 100%;
+}
+
+.nalaAvatar img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  filter: drop-shadow(0.3rem 0.35rem 0.25rem #1b0d0699);
+}
+
+.nala:hover .characterName,
+.nala .characterButton:focus-visible ~ .characterName {
+  opacity: 1;
+}
+
+/* A departed Nala fades to grey under a small halo. */
+.nala[data-alive='false'] .nalaAvatar img {
+  filter: grayscale(1) brightness(1.1);
+  opacity: 0.55;
+}
+
+.nala[data-alive='false'] .nalaAvatar::before {
+  position: absolute;
+  inset-block-start: -9%;
+  inset-inline-start: 50%;
+  inline-size: 46%;
+  block-size: 11%;
+  border: 0.2rem solid #ffe7a3;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0.5rem #ffe7a3,
+    inset 0 0 0.3rem #ffe7a3;
+  translate: -50% 0;
+  content: '';
+}
+
 .journal {
   position: absolute;
   inset-inline-start: var(--control-inset);
